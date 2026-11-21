@@ -185,7 +185,7 @@
               #};
               profiles.deck = {
                 sshUser = "deck";
-                path = inputs.deploy-rs.lib.${self.homeConfigurations.deck.pkgs.stdenv.hostPlatform.system}.activate.home-manager self.homeConfigurations.steamdeck-deck;
+                path = inputs.deploy-rs.lib.${self.homeConfigurations.deck.pkgs.stdenv.hostPlatform.system}.activate.home-manager self.homeConfigurations.deck;
               };
             };
           };

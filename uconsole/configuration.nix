@@ -1,9 +1,9 @@
-{ config, pkgs, lib, oom-hardware, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
   imports = [
     ../nix/raspi.nix
-    oom-hardware.nixosModules.uconsole
+    inputs.oom-hardware.nixosModules.uconsole
     ./aio.nix
     ./quentin.nix
   ];
