@@ -34,7 +34,9 @@
           port = 9199
         </prometheus>
       </hydra_notify>
+      evaluator_max_memory_size = 8192
     '';
+    # evaluatorSettings.evaluator_max_memory_size = 8192;
     queueRunner.grpc.address = "[::]";
     ws.enable = true;
     ws.bind.unixSocket = "/run/hydra-ws.sock";
