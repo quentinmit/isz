@@ -6,6 +6,7 @@
       home.packages = [
         (
           (pkgs.extend affinity-nix.overlays.default)
+            .extend (self: super: { inherit (self.unstable) msitools; })
         ).affinity-v3
       ];
     })
