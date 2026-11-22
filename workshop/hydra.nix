@@ -34,7 +34,7 @@
           port = 9199
         </prometheus>
       </hydra_notify>
-      evaluator_max_memory_size = 8192
+      evaluator_max_memory_size = 12288
     '';
     # evaluatorSettings.evaluator_max_memory_size = 8192;
     queueRunner.grpc.address = "[::]";
