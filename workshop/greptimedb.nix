@@ -5,11 +5,12 @@ let
     "telegraf@workshop.isz.wtf" = {};
     "grafana@workshop.isz.wtf" = {};
     "pnio2mqtt@workshop.isz.wtf" = {};
+    "hydra-builder@workshop.isz.wtf" = {};
     "telegraf@bedroom-pi.isz.wtf".sopsFile = ../bedroom-pi/shared-secrets.yaml;
     "pnio2mqtt@bedroom-pi.isz.wtf".sopsFile = ../bedroom-pi/shared-secrets.yaml;
     "telegraf@atlas.comclub.org".sopsFile = ../atlas.comclub.org/shared-secrets.yaml;
     "telegraf@build-arm.isz.wtf".sopsFile = ../build-arm/shared-secrets.yaml;
-    "hydra-build@build-arm.isz.wtf".sopsFile = ../build-arm/shared-secrets.yaml;
+    "hydra-builder@build-arm.isz.wtf".sopsFile = ../build-arm/shared-secrets.yaml;
     "telegraf@goddard.isz.wtf".sopsFile = ../goddard/shared-secrets.yaml;
     "telegraf@uconsole.isz.wtf".sopsFile = ../uconsole/shared-secrets.yaml;
     "telegraf@heartofgold.isz.wtf".sopsFile = ../heartofgold/shared-secrets.yaml;

@@ -6,13 +6,11 @@
   ];
   imports = [
     "${inputs.unstable}/nixos/modules/services/continuous-integration/hydra/default.nix"
-    "${inputs.unstable}/nixos/modules/services/continuous-integration/hydra/builder.nix"
   ];
   services.hydra.package = assert (!lib.versionAtLeast pkgs.hydra.version "0-unstable-2026-11-03"); pkgs.unstable.hydra;
   services.hydra.evaluatorPackage = pkgs.unstable.hydra-evaluator;
   services.hydra.queueRunner.package = pkgs.unstable.hydra-queue-runner;
   services.hydra.ws.package = pkgs.unstable.hydra-ws;
-  services.hydra-builder.package = pkgs.unstable.hydra-builder;
 
   sops.secrets."hydra/tokens/workshop".owner = "hydra-queue-runner";
   sops.secrets."hydra/tokens/build-arm" = {
@@ -49,16 +47,9 @@
     SocketUser = "nginx";
     SocketMode = "0600";
   };
-  sops.secrets."hydra-builder/token" = {
-    owner = "hydra-builder";
-    key = "hydra/tokens/workshop";
-  };
-  services.hydra-builder = {
-    enable = true;
-    settings.buildDirAvailThreshold = 25.0; # percent
-    authorizationFile = config.sops.secrets."hydra-builder/token".path;
-    queueRunnerAddr = "http://hydra.isz.wtf:50051";
-  };
+
+  isz.hydra.builder.enable = true;
+
   # TODO: Consider collecting statsd info from Hydra
   isz.telegraf.prometheus.apps = {
     hydra-notify.url = "http://localhost:9199/metrics";
