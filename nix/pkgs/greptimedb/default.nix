@@ -3,8 +3,7 @@
   protobuf,
   lib,
   fetchFromGitHub,
-  rust-bin,
-  makeRustPlatform,
+  rustPlatform,
   testers,
   stdenv,
   nodejs,
@@ -15,11 +14,6 @@
   withEnterprise ? false,
 }:
 let
-  rust = rust-bin.stable."1.98.1".default;
-  rustPlatform = makeRustPlatform {
-    cargo = rust;
-    rustc = rust;
-  };
   pnpm = pnpm_9.override {
     # Vulnerabilities in package fetching do not matter when the result is hashed by Nix.
     knownVulnerabilities = [];
