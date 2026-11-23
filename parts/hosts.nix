@@ -24,6 +24,9 @@
       });
     }
     {
+      easy-hosts.hosts."goddard/afs".modules = [{
+        networking.hostName = "goddard-afs";
+      }];
       easy-hosts.hosts.uconsole-unstable = {
         nixpkgs = inputs.unstable;
         path = ../uconsole/configuration.nix;
