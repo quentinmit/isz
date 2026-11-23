@@ -28,7 +28,16 @@ in {
   ];
   services.greptimedb = {
     enable = true;
-    config.user_provider = "watch_file_user_provider:${config.sops.templates."greptimedb-users".path}";
+    config.user_provider = "watch_file_user_provider:/run/credentials/greptimedb.service/greptimedb-users";
+  };
+  systemd.services.greptimedb = {
+    reloadTriggers = [
+      config.sops.templates."greptimedb-users".file
+    ];
+    serviceConfig = {
+      LoadCredential = ["greptimedb-users:${config.sops.templates."greptimedb-users".path}"];
+      RefreshOnReload = "extensions credentials";
+    };
   };
   services.nginx = {
     upstreams.greptimedb.servers."127.0.0.1:4000" = {};
