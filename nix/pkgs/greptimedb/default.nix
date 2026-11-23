@@ -15,7 +15,7 @@
   withEnterprise ? false,
 }:
 let
-  rust = rust-bin.nightly."2026-03-21".default;
+  rust = rust-bin.stable."1.98.1".default;
   rustPlatform = makeRustPlatform {
     cargo = rust;
     rustc = rust;
@@ -26,26 +26,26 @@ let
   };
 in rustPlatform.buildRustPackage (finalAttrs: {
   pname = "greptimedb";
-  version = "1.2.1";
+  version = "1.3.1";
 
   src = fetchFromGitHub {
     owner = "GreptimeTeam";
     repo = "greptimedb";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-hE4hQ3NR0UPVghQv84jdpV+xeWpapxWfBR3PSTFHhww=";
+    hash = "sha256-cMQOqtNiCxbr44lf4zELR6qEBOPm1mCrgaQqarSCCP8=";
   };
 
-  cargoHash = "sha256-bZEcV48NlZ250dxB1N5WdPfDfqXNIh52Jr/q/+aoxog=";
+  cargoHash = "sha256-fCgjiORmt/NmBR4lcf+qua9ui1Ma4jU96oDJOO8Anew=";
 
   dashboard = stdenv.mkDerivation (finalAttrs: {
     pname = "greptimedb-dashboard";
-    version = "0.13.15";
+    version = "0.14.6";
 
     src = fetchFromGitHub {
       owner = "GreptimeTeam";
       repo = "dashboard";
       rev = "v${finalAttrs.version}";
-      hash = "sha256-goqfP+uEQ6mzMmAsnjZEO1MxRsnX4Sy7B3dVIbqOzrA=";
+      hash = "sha256-0gCBI9h4GX4mIx+tTNrbh502mUfRLSP3ceWkOTScerI=";
     };
 
     nativeBuildInputs = [
@@ -59,7 +59,7 @@ in rustPlatform.buildRustPackage (finalAttrs: {
       inherit (finalAttrs) pname version src;
       inherit pnpm;
       fetcherVersion = 4;
-      hash = "sha256-V3LxsyNRvhSoWdtxCEIENI/sz3kxbFrYieYITjoenKI=";
+      hash = "sha256-Hk3bAw07UK2ojMcpqqMpsGW31hoXpjWuKwqc/SoQ3gA=";
     };
 
     installPhase = ''
@@ -77,6 +77,21 @@ in rustPlatform.buildRustPackage (finalAttrs: {
     mv $out/git/5da284414e9b14f678344b51e5292229e4b5f8d2/proto $out/git/5da284414e9b14f678344b51e5292229e4b5f8d2/rust/otel-arrow-rust/proto
     substituteInPlace $out/git/5da284414e9b14f678344b51e5292229e4b5f8d2/rust/otel-arrow-rust/build.rs \
       --replace-fail "{base}/../../proto" "{base}/proto"
+
+    # substrait-rs checks substrait/.git (stripped by nix-prefetch-git) to generate gen/version{,.in}
+    # for submodule commit 2aaae7c0d369a23b5b469badce0644097f1769a1 (v0.85.0).
+    mkdir $out/git/91ec978b0649417ad3da8390e7a515baec723b1b/gen
+    printf '0.85.0' > $out/git/91ec978b0649417ad3da8390e7a515baec723b1b/gen/version
+    cat > $out/git/91ec978b0649417ad3da8390e7a515baec723b1b/gen/version.in <<'EOF'
+    pub const SUBSTRAIT_MAJOR_VERSION: u32 = 0;
+    pub const SUBSTRAIT_MINOR_VERSION: u32 = 85;
+    pub const SUBSTRAIT_PATCH_VERSION: u32 = 0;
+    pub const SUBSTRAIT_GIT_SHA: &str = "";
+    pub const SUBSTRAIT_GIT_DESCRIBE: &str = "";
+    pub const SUBSTRAIT_GIT_DEPTH: u32 = 0;
+    pub const SUBSTRAIT_GIT_DIRTY: bool = false;
+    pub const SUBSTRAIT_0_85_0: () = ();
+    EOF
   '';
 
   postPatch = ''
