@@ -1,36 +1,58 @@
 { config, pkgs, lib, ... }:
 
 {
-  config.isz.grafana.dashboards."Experimental/systemd" = {
-    uid = "e7207092-4f83-42bc-b84c-c934b22aa909";
-    title = "systemd";
-    defaultDatasourceName = "workshop";
-    panels = [
-      {
-        panel.gridPos = { x = 0; y = 0; w = 24; h = 18; };
-        panel.title = "CPU Usage";
-        panel.type = "table";
-        panel.fieldConfig.defaults = {
+  config.isz.grafana.dashboardsV2."Experimental/e7207092-4f83-42bc-b84c-c934b22aa909" = { config, ... }: {
+    options = {
+      panels = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule {
+          options.influx = lib.mkOption {
+            type = let
+              module = lib.types.submodule ({ ... }: {
+                filter.host = lib.mkDefault {
+                  op = "=~";
+                  values = ["^\${host:regex}$"];
+                };
+              });
+            in lib.types.either module (lib.types.listOf module);
+          };
+          config.spec.data.spec.queryOptions.interval = lib.mkDefault "60s";
+        });
+      };
+    };
+    config = {
+      title = "systemd";
+      layout = lib.mkOptionDefault {
+        spec.maxColumnCount = 1;
+        spec.rowHeightMode = "tall";
+      };
+      variables = {
+        host = {
+          influx.predicate = ''r["_measurement"] == "systemd_unit"'';
+          spec.label = "Host";
+          spec.multi = true;
+        };
+      };
+      panels.cpu-usage-table = {
+        spec.title = "CPU Usage";
+        spec.vizConfig.group = "table";
+        spec.vizConfig.spec.fieldConfig.defaults = {
           custom.filterable = true;
         };
-        panel.interval = "60s";
         influx.filter._measurement = "systemd_unit";
         influx.filter._field = "CPUUsageNSec";
         influx.fn = "derivative";
         influx.extra = ''
           |> map(fn: (r) => ({r with _value: r._value / 1000000000.}))
         '';
-        panel.fieldConfig.defaults = {
+        spec.vizConfig.spec.fieldConfig.defaults = {
           unit = "percentunit";
         };
-        panel.transformations = [
-          { id = "timeSeriesTable"; }
+        spec.data.spec.transformations = [
+          { group = "timeSeriesTable"; }
         ];
-      }
-      {
-        panel.gridPos = { x = 0; y = 18; w = 24; h = 9; };
-        panel.title = "Unit CPU usage";
-        panel.interval = "60s";
+      };
+      panels.cpu-usage-graph = {
+        spec.title = "Unit CPU usage";
         influx.query = ''
           import "join"
 
@@ -75,15 +97,13 @@
             })
             |> group(columns: ["_start", "_stop", "host", "path", "Id", "Slice", "unit_type"])
         '';
-      }
-      {
-        panel.gridPos = { x = 0; y = 27; w = 24; h = 18; };
-        panel.title = "trend test";
-        panel.type = "table";
-        panel.fieldConfig.defaults = {
+      };
+      panels.trend-test = {
+        spec.title = "trend test";
+        spec.vizConfig.group = "table";
+        spec.vizConfig.spec.fieldConfig.defaults = {
           custom.filterable = true;
         };
-        panel.interval = "60s";
         influx.query = ''
           from (bucket: v.defaultBucket)
           |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
@@ -100,11 +120,11 @@
         fields."/.*Bytes/".unit = "Bps";
         fields.MemoryCurrent.unit = "bytes";
         fields."ControlGroup\\field".custom.width = 352;
-        panel.transformations = [
-          { id = "timeSeriesTable"; }
+        spec.data.spec.transformations = [
+          { group = "timeSeriesTable"; }
           {
-            id = "groupingToMatrix";
-            options = {
+            group = "groupingToMatrix";
+            spec.options = {
               columnField = "field";
               emptyValue = "null";
               rowField = "ControlGroup";
@@ -112,8 +132,8 @@
             };
           }
         ];
-      }
-      (let
+      };
+      panels.units-table = let
         fields = [
           { name = "host"; }
           { name = "Slice"; properties.custom.hidden = true; }
@@ -186,11 +206,9 @@
           in ''  ${name}: ${value}''
         ) fields;
       in {
-        panel.gridPos = { x = 0; y = 45; w = 24; h = 20; };
-        panel.title = "systemd units";
-        panel.type = "table";
-        panel.interval = "60s";
-        panel.fieldConfig.defaults = {
+        spec.title = "systemd units";
+        spec.vizConfig.group = "table";
+        spec.vizConfig.spec.fieldConfig.defaults = {
           custom.filterable = true;
         };
         influx.query = ''
@@ -218,23 +236,21 @@
           unit = lib.mkIf (field ? unit) field.unit;
         } // (field.properties or {}))) fields);
         fieldOrder = builtins.map (field: field.name) fields;
-        panel.transformations = lib.mkBefore [
+        spec.data.spec.transformations = lib.mkBefore [
           {
-            id = "sortBy";
-            options.sort = [
+            group = "sortBy";
+            spec.options.sort = [
               { field = "host"; }
               { field = "ControlGroup"; }
             ];
           }
         ];
-      })
-      {
-        panel.gridPos = { x = 0; y = 65; w = 24; h = 20; };
-        panel.type = "volkovlabs-echarts-panel";
-        panel.title = "Unit Memory Usage";
+      };
+      panels.memory-usage-sankey = {
+        spec.vizConfig.group = "volkovlabs-echarts-panel";
+        spec.title = "Unit Memory Usage";
         influx.filter._measurement = "systemd_unit";
         influx.filter._field = "MemoryCurrent";
-        influx.filter.host = "workshop.isz.wtf";
         influx.fn = "last1";
         influx.imports = ["regexp"];
         influx.extra = ''
@@ -242,7 +258,7 @@
           |> map(fn: (r) => ({r with Parent: if exists r.Slice then regexp.replaceAllString(r: /^(((.+)\/)|(\/))[^\/]+$/, v: r.ControlGroup, t: "$3$4") else ""}))
           |> group(columns: ["_start", "_stop", "_measurement", "_field", "ControlGroup", "Slice", "host", "Id", "LoadState", "unit_type", "Parent"])
         '';
-        panel.options = {
+        spec.vizConfig.spec.options = {
           renderer = "canvas";
           getOption = ''
             const { getValueFormat, formattedValueToString } = System.get(System.resolve("@grafana/data"));
@@ -281,6 +297,7 @@
                 show: true,
                 formatter: params => formattedValueToString(bytesFormat(params.value, undefined, undefined, undefined))
               },
+              roam: true,
               data: seriesData,
               links: links
             }
@@ -291,7 +308,7 @@
             };
           '';
         };
-      }
-    ];
+      };
+    };
   };
 }
