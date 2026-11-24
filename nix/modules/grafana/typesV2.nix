@@ -44,7 +44,7 @@ let
                   let
                     invalidDefs = filter (def: !lib.isAttrs def.value) defs;
                   in {
-                    message = "Definition values: ${showDefs invalidDefs}";
+                    message = "Definition values: ${lib.options.showDefs invalidDefs}";
                   };
 
               checkedValueDefs = map (
