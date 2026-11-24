@@ -17,9 +17,16 @@
   systemd.network.networks = {
     br0 = {
       name = "br0";
-      networkConfig.DHCP = "ipv4";
       networkConfig.IPv4ReversePathFilter = "no";
-      # TODO: networkConfig.Address = "192.168.0.254/24";
+      networkConfig = {
+        Address = [
+          "192.168.0.254/24"
+          "192.0.2.254/24" # Alternate address for mail.comclub.org for Gmail Android IMAP.
+        ];
+        Gateway = "192.168.0.1";
+        DNS = ["192.168.0.1"];
+        Domains = ["comclub.org"];
+      };
       routingPolicyRules = [{
         Family = "ipv4";
         FirewallMark = 5;

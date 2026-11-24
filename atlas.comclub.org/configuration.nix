@@ -25,6 +25,12 @@
       boot.initrd.systemd.emergencyAccess = true;
       services.locate.enable = lib.mkForce false;
       services.ddclient.enable = lib.mkForce false;
+      systemd.network.networks.br0 = {
+        networkConfig.DHCP = lib.mkForce "ipv4";
+        networkConfig.Address = lib.mkForce [];
+        networkConfig.Gateway = lib.mkForce [];
+        networkConfig.DNS = lib.mkForce [];
+      };
     };
   in {
     inherit vmVariant;

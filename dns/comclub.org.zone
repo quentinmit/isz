@@ -69,7 +69,8 @@ gallery2         CNAME hercules
 holidays         CNAME hercules
 homeassistant    CNAME atlas
 la               CNAME hercules
-mail             CNAME atlas
+; Use an address for mail that Android Gmail considers non-local.
+mail             A     192.0.2.254
 mit2010          CNAME hercules
 myth             CNAME hercules
 ofc              CNAME us3
