@@ -2,9 +2,11 @@
 , name
 , datasources
 , ... }:
-with import ./lib.nix { inherit config pkgs lib; };
-with import ../grafana/types.nix { inherit pkgs lib; };
 let
+  inherit (import ./lib.nix { inherit config pkgs lib; })
+    dashboardFormat
+    toProperties
+  ;
   datasourceUidByGroup = lib.mapAttrs' (_: d: lib.nameValuePair d.type d.uid) datasources;
 in {
   config.spec = let

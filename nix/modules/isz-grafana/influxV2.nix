@@ -1,9 +1,14 @@
 { config, pkgs, lib
 , extraInfluxFilter ? {}
 , ... }:
-with import ./lib.nix { inherit config pkgs lib; };
-with import ../grafana/types.nix { inherit pkgs lib; };
-{
+let
+  inherit (import ./lib.nix { inherit config pkgs lib; })
+    dashboardFormat
+    fluxFilter
+    fluxValue
+    toProperties
+  ;
+in {
   config.spec = let
     g = config;
   in lib.mkMerge [
@@ -28,8 +33,8 @@ with import ../grafana/types.nix { inherit pkgs lib; };
       vizConfig.spec.fieldConfig.overrides = builtins.filter (o: o != null) (map (q: q.override) queries);
     }))
   ];
-  options = with lib; let
-    Query = types.submodule ({ config, ... }:
+  options = let
+    Query = lib.types.submodule ({ config, ... }:
       let
         agg = fn: column:
           if fn == null then ""
@@ -53,62 +58,62 @@ with import ../grafana/types.nix { inherit pkgs lib; };
       in {
       key = "Query";
       options = {
-        bucket = mkOption {
-          type = with types; nullOr str;
+        bucket = lib.mkOption {
+          type = with lib.types; nullOr str;
           default = null;
           description = "Bucket name (or null for default)";
         };
-        filter = mkOption {
-          type = with types; attrsOf (
+        filter = lib.mkOption {
+          type = with lib.types; attrsOf (
             coercedTo str (s: { values = [s]; })
               (coercedTo (listOf str) (s: { values = s; })
                 (submodule {
                   key = "Query.filter";
                   options = {
-                    op = mkOption {
-                      type = types.enum ["==" "!=" "=~" "!~"];
+                    op = lib.mkOption {
+                      type = lib.types.enum ["==" "!=" "=~" "!~"];
                       default = "==";
                     };
-                    values = mkOption {
-                      type = with types; coercedTo str (s: [s]) (listOf (oneOf [str literalExpressionType]));
+                    values = lib.mkOption {
+                      type = with lib.types; coercedTo str (s: [s]) (listOf (oneOf [str literalExpressionType]));
                     };
                   };
                 }))
           );
         };
-        imports = mkOption {
-          type = with types; listOf str;
+        imports = lib.mkOption {
+          type = with lib.types; listOf str;
           default = [];
         };
-        fn = mkOption {
-          type = types.nullOr (types.enum ["derivative" "mean" "min" "max" "sum" "last" "last1" "max1"]);
+        fn = lib.mkOption {
+          type = lib.types.nullOr (lib.types.enum ["derivative" "mean" "min" "max" "sum" "last" "last1" "max1"]);
         };
-        createEmpty = mkOption {
-          type = types.bool;
+        createEmpty = lib.mkOption {
+          type = lib.types.bool;
           default = false;
         };
-        groupBy = mkOption {
+        groupBy = lib.mkOption {
           default = [];
-          type = types.coercedTo types.attrs (x: [x]) (types.listOf (types.submodule ({ config, ... }: {
+          type = lib.types.coercedTo lib.types.attrs (x: [x]) (lib.types.listOf (lib.types.submodule ({ config, ... }: {
             options = {
-              pivot = mkEnableOption "pivot before grouping";
-              fn = mkOption {
-                type = types.enum ["derivative" "sum" "mean" "max" "min" "count" "last" "last1" "max1" "count1"];
+              pivot = lib.mkEnableOption "pivot before grouping";
+              fn = lib.mkOption {
+                type = lib.types.enum ["derivative" "sum" "mean" "max" "min" "count" "last" "last1" "max1" "count1"];
                 default = "sum";
               };
-              column = mkOption {
-                type = types.str;
+              column = lib.mkOption {
+                type = lib.types.str;
                 default = "_value";
               };
-              fields = mkOption {
-                type = types.listOf types.str;
+              fields = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
                 default = [
                   "_measurement"
                   "_field"
                 ];
               };
-              expr = mkOption {
-                type = types.str;
+              expr = lib.mkOption {
+                type = lib.types.str;
               };
             };
             config = {
@@ -121,22 +126,22 @@ with import ../grafana/types.nix { inherit pkgs lib; };
             };
           })));
         };
-        pivot = mkEnableOption "pivot";
-        extra = mkOption {
-          type = types.str;
+        pivot = lib.mkEnableOption "pivot";
+        extra = lib.mkOption {
+          type = lib.types.str;
           default = "";
           description = "Extra Flux expressions to append at the end of the query";
         };
-        query = mkOption {
-          type = types.str;
+        query = lib.mkOption {
+          type = lib.types.str;
         };
-        options = mkOption {
-          type = types.nullOr dashboardFormat.type;
+        options = lib.mkOption {
+          type = lib.types.nullOr dashboardFormat.type;
           default = null;
           description = "Option overrides for the results of this query";
         };
-        panelQuery = mkOption {
-          type = types.anything;
+        panelQuery = lib.mkOption {
+          type = lib.types.anything;
         };
       };
       config = {
@@ -159,8 +164,8 @@ with import ../grafana/types.nix { inherit pkgs lib; };
       };
     });
   in {
-    influx = mkOption {
-      type = with types; either Query (listOf Query);
+    influx = lib.mkOption {
+      type = with lib.types; either Query (listOf Query);
       default = [];
     };
   };
