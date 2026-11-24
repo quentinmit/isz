@@ -91,28 +91,27 @@
     panels.task-status = {
       spec.title = "Task status";
       spec.vizConfig.group = "piechart";
-      influx.filter._measurement = "prometheus";
-      influx.filter._field = "authentik_system_tasks";
-      influx.fn = "last1";
-      influx.groupBy = [
-        { fn = "last1"; fields = ["task_name"]; }
-        { fn = "count1"; fields = ["status"]; }
+      prometheus = [
+        {
+          expr = "sum(increase(authentik_tasks_errors_total[$__range]))";
+          legendFormat = "Failed";
+          options.color = {
+            mode = "fixed";
+            fixedColor = "red";
+          };
+        }
+        {
+          expr = "sum(increase(authentik_tasks_total[$__range]))-sum(increase(authentik_tasks_errors_total[$__range]))";
+          legendFormat = "Successful";
+          options.color = {
+            mode = "fixed";
+            fixedColor = "green";
+          };
+        }
       ];
       spec.vizConfig.spec.options.pieType = "donut";
       spec.vizConfig.spec.fieldConfig.defaults = {
         displayName = "\${__field.labels.status}";
-      };
-      fields.successful.color = {
-        mode = "fixed";
-        fixedColor = "green";
-      };
-      fields.error.color = {
-        mode = "fixed";
-        fixedColor = "red";
-      };
-      fields.unknown.color = {
-        mode = "fixed";
-        fixedColor = null;
       };
     };
     panels.cached-policies = {
