@@ -45,15 +45,15 @@
             }; }
           { spec = {
               element.name = "system-task-duration";
-              x = 0; y = 12; width = 4; height = 16;
+              x = 0; y = 12; width = 10; height = 16;
             }; }
           { spec = {
               element.name = "policyengine-execution-time-by-binding-type";
-              x = 4; y = 12; width = 20; height = 8;
+              x = 10; y = 12; width = 14; height = 8;
             }; }
           { spec = {
               element.name = "policyengine-execution-time-by-binding-target";
-              x = 4; y = 20; width = 20; height = 8;
+              x = 10; y = 20; width = 14; height = 8;
             }; }
         ];
       }
@@ -198,7 +198,7 @@
         )
         SELECT
           now() AS greptime_timestamp,
-          actor_name,
+          regexp_replace(actor_name, '^authentik\.', 'a.') AS actor_name,
           queue_name,
           "sum"."sum" / "count"."count" AS average_duration,
         FROM "sum" INNER JOIN "count" USING (actor_name, queue_name)
@@ -210,7 +210,7 @@
           { value = null; color = "green"; }
           { value = 800000; color = "red"; }
         ];
-        unit = "s";
+        unit = "ms";
         displayName = "\${__field.labels.actor_name}";
       };
       spec.vizConfig.spec.options = {
