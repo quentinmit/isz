@@ -25,6 +25,8 @@ travelae         A 192.168.0.14
 receiver         A 192.168.0.15
                  EUI48 94-6A-B0-64-CA-B9
 $GENERATE 16-49 t$.dhcp A 192.168.0.$
+generator-openwrt A 192.168.0.177
+                 EUI48 0C-80-63-B0-BD-F1
 camera           A 192.168.0.178
 basement.cam     A 192.168.0.179
                  EUI48 2C-AA-8E-77-C2-4D
