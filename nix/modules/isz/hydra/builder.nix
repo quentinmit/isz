@@ -38,6 +38,10 @@ in {
         enable = true;
         endpoint = "https://greptimedb.isz.wtf/v1/otlp";
         protocol = "http/protobuf";
+        extraEnv.OTEL_RESOURCE_ATTRIBUTES = lib.concatStringsSep "," (lib.mapAttrsToList (k: v: "${k}=${v}") {
+          "host.name" = config.networking.fqdn;
+          "host.arch" = pkgs.stdenv.hostPlatform.go.GOARCH;
+        });
       };
     };
     sops.secrets."hydra/builder/greptime_basic_auth".sopsFile = cfg.sopsFile;
