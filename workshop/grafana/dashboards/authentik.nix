@@ -158,13 +158,51 @@
     panels.system-task-duration = {
       spec.title = "System task duration";
       spec.vizConfig.group = "bargauge";
-      influx.filter._measurement = "prometheus";
-      influx.filter._field = "authentik_system_tasks";
-      influx.fn = "last1";
-      influx.groupBy = {
-        fields = ["task_name"];
-        fn = "mean";
-      };
+      greptime.rawSql = ''
+        WITH sum_deltas AS (
+          SELECT
+            actor_name,
+            queue_name,
+            greptime_value,
+            greptime_value
+            - lag(greptime_value)
+              over (partition by actor_name, app, host, queue_name, url order by greptime_timestamp)
+            AS delta_value,
+          FROM authentik_tasks_duration_milliseconds_sum
+          WHERE $__timeFilter(greptime_timestamp)
+        ), count_deltas AS (
+          SELECT
+            actor_name,
+            queue_name,
+            greptime_value,
+            greptime_value
+            - lag(greptime_value)
+              over (partition by actor_name, app, host, queue_name, url order by greptime_timestamp)
+            AS delta_value,
+          FROM authentik_tasks_duration_milliseconds_count
+          WHERE $__timeFilter(greptime_timestamp)
+        ), sum AS (
+          SELECT
+            actor_name,
+            queue_name,
+            SUM(CASE WHEN delta_value >= 0 THEN delta_value ELSE greptime_value END) AS sum,
+          FROM sum_deltas
+          GROUP BY actor_name, queue_name
+        ), count AS (
+          SELECT
+            actor_name,
+            queue_name,
+            SUM(CASE WHEN delta_value >= 0 THEN delta_value ELSE greptime_value END) AS count,
+          FROM count_deltas
+          GROUP BY actor_name, queue_name
+        )
+        SELECT
+          now() AS greptime_timestamp,
+          actor_name,
+          queue_name,
+          "sum"."sum" / "count"."count" AS average_duration,
+        FROM "sum" INNER JOIN "count" USING (actor_name, queue_name)
+      '';
       spec.vizConfig.spec.fieldConfig.defaults = {
         color.mode = "thresholds";
         thresholds.mode = "absolute";
@@ -173,7 +211,7 @@
           { value = 800000; color = "red"; }
         ];
         unit = "s";
-        displayName = "\${__field.labels.task_name}";
+        displayName = "\${__field.labels.actor_name}";
       };
       spec.vizConfig.spec.options = {
         displayMode = "lcd";

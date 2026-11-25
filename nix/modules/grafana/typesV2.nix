@@ -377,11 +377,11 @@ in {
           type = optionalOr (kindType "ConditionalRenderingGroup");
           default = null;
         };
-	      fillScreen = mkOption {
+        fillScreen = mkOption {
           type = types.bool;
           default = false;
         };
-	      hideHeader = mkOption {
+        hideHeader = mkOption {
           type = types.bool;
           default = false;
         };
@@ -437,7 +437,7 @@ in {
           type = optionalOr (kindType "ConditionalRenderingGroup");
           default = null;
         };
-	      layout = mkOption {
+        layout = mkOption {
           type = kindsType [
             "AutoGridLayout"
             "GridLayout"
@@ -470,7 +470,7 @@ in {
         type = types.str;
       };
     };
-    AutoGridLayout = kindSubmodule "AutoGridLayout" {
+    AutoGridLayout = withOptionals (kindSubmodule "AutoGridLayout" {
       options.spec = {
         maxColumnCount = mkOption {
           type = types.int;
@@ -480,13 +480,17 @@ in {
           type = types.enum ["narrow" "standard" "wide" "custom"];
           default = "standard";
         };
-	      # columnWidth?: number
-	      rowHeightMode = mkOption {
+        columnWidth = mkOption {
+          type = optionalOr types.int;
+        };
+        rowHeightMode = mkOption {
           type = types.enum ["short" "standard" "tall" "custom"];
           default = "standard";
         };
-	      # rowHeight?: number
-	      fillScreen = mkOption {
+        rowHeight = mkOption {
+          type = optionalOr types.int;
+        };
+        fillScreen = mkOption {
           type = types.bool;
           default = false;
         };
@@ -495,14 +499,14 @@ in {
           default = [];
         };
       };
-    };
+    });
     AutoGridLayoutItem = withOptionals (kindSubmodule "AutoGridLayoutItem" {
       options.spec = {
         conditionalRendering = mkOption {
           type = optionalOr (kindType "ConditionalRenderingGroup");
           default = null;
         };
-	      element = mkOption {
+        element = mkOption {
           type = kindType "ElementReference";
         };
         repeat = mkOption {

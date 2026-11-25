@@ -23,7 +23,8 @@
       title = "systemd";
       layout = lib.mkOptionDefault {
         spec.maxColumnCount = 1;
-        spec.rowHeightMode = "tall";
+        spec.rowHeightMode = "custom";
+        spec.rowHeight = 1024;
       };
       variables = {
         host = {
