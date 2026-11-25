@@ -178,12 +178,15 @@ class Server:
 
     @cached_property
     def dhcp_server_by_network(self):
-        networks = {r['interface']: IPNetwork(r['address']).cidr for r in self.api.get_resource('/ip/address').get()}
+        networks = {}
+        for r in self.api.get_resource('/ip/address').get():
+            networks[r['interface']] = networks.get(r['interface'], set()) | {IPNetwork(r['address']).cidr}
         out = {}
         for dhcp_server in self.api.get_resource('/ip/dhcp-server').get():
             interface = dhcp_server['interface']
             if interface in networks:
-                out[networks[interface]] = dhcp_server['name']
+                for n in networks[interface]:
+                    out[n] = dhcp_server['name']
         return out
 
     def get_dhcp_server_for_address(self, address):
