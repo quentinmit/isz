@@ -1,0 +1,116 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index b05c264b..0f65c059 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1681,6 +1681,17 @@ dependencies = [
+  "digest 0.11.3",
+ ]
+ 
++[[package]]
++name = "hostname"
++version = "0.4.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "617aaa3557aef3810a6369d0a99fac8a080891b68bd9f9812a1eeda0c0730cbd"
++dependencies = [
++ "cfg-if",
++ "libc",
++ "windows-link",
++]
++
+ [[package]]
+ name = "http"
+ version = "1.5.0"
+@@ -1961,6 +1972,7 @@ dependencies = [
+  "opentelemetry",
+  "opentelemetry-http",
+  "opentelemetry-otlp",
++ "opentelemetry-resource-detectors",
+  "opentelemetry-semantic-conventions",
+  "opentelemetry_sdk",
+  "thiserror",
+@@ -2883,6 +2895,18 @@ dependencies = [
+  "tonic-prost",
+ ]
+ 
++[[package]]
++name = "opentelemetry-resource-detectors"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dfe8108824d824e717166f131c9d3d7e23fa268bc3b989dbf48343da9bde54a3"
++dependencies = [
++ "hostname",
++ "opentelemetry",
++ "opentelemetry-semantic-conventions",
++ "opentelemetry_sdk",
++]
++
+ [[package]]
+ name = "opentelemetry-semantic-conventions"
+ version = "0.33.1"
+diff --git a/Cargo.toml b/Cargo.toml
+index 0fb31700..34df4ac9 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -80,6 +80,7 @@ object_store = "0.14.0"
+ opentelemetry = "0.33.0"
+ opentelemetry-http = "0.33.0"
+ opentelemetry-otlp = "0.33.0"
++opentelemetry-resource-detectors = "0.13.1"
+ opentelemetry-semantic-conventions = "0.33.0"
+ opentelemetry_sdk = "0.33.0"
+ parking_lot = "0.13.0"
+diff --git a/subprojects/crates/tracing/Cargo.toml b/subprojects/crates/tracing/Cargo.toml
+index 07f7cf03..5e919840 100644
+--- a/subprojects/crates/tracing/Cargo.toml
++++ b/subprojects/crates/tracing/Cargo.toml
+@@ -22,6 +22,7 @@ tonic = { workspace = true, optional = true }
+ opentelemetry                      = { workspace = true, optional = true }
+ opentelemetry-http                 = { workspace = true, optional = true }
+ opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic" ] }
++opentelemetry-resource-detectors   = { workspace = true, optional = true }
+ opentelemetry-semantic-conventions = { workspace = true, optional = true }
+ opentelemetry_sdk                  = { workspace = true, features = [ "rt-tokio" ], optional = true }
+ tracing-opentelemetry              = { workspace = true, optional = true }
+@@ -32,6 +33,7 @@ otel = [
+     "opentelemetry_sdk",
+     "opentelemetry-otlp",
+     "opentelemetry-http",
++    "opentelemetry-resource-detectors",
+     "opentelemetry-semantic-conventions",
+     "tracing-opentelemetry",
+ ]
+diff --git a/subprojects/crates/tracing/src/lib.rs b/subprojects/crates/tracing/src/lib.rs
+index 9d8b26eb..4eb77212 100644
+--- a/subprojects/crates/tracing/src/lib.rs
++++ b/subprojects/crates/tracing/src/lib.rs
+@@ -3,6 +3,8 @@ use tracing_subscriber::layer::SubscriberExt as _;
+ 
+ #[cfg(feature = "otel")]
+ use opentelemetry::trace::TracerProvider as _;
++#[cfg(feature = "otel")]
++use opentelemetry_resource_detectors::{HostResourceDetector, ProcessResourceDetector};
+ 
+ #[cfg(feature = "tonic")]
+ pub mod propagate;
+@@ -33,6 +35,10 @@ fn resource() -> opentelemetry_sdk::Resource {
+             )],
+             opentelemetry_semantic_conventions::SCHEMA_URL,
+         )
++        .with_detectors(&[
++            Box::new(HostResourceDetector::default()),
++            Box::new(ProcessResourceDetector {}),
++        ])
+         .build()
+ }
+ 
+@@ -62,9 +68,7 @@ impl Drop for TracingGuard {
+ #[cfg(feature = "otel")]
+ fn init_tracer_provider()
+ -> Result<opentelemetry_sdk::trace::SdkTracerProvider, opentelemetry_otlp::ExporterBuildError> {
+-    let exporter = opentelemetry_otlp::SpanExporter::builder()
+-        .with_tonic()
+-        .build()?;
++    let exporter = opentelemetry_otlp::SpanExporter::builder().build()?;
+ 
+     Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
+         .with_resource(resource())
