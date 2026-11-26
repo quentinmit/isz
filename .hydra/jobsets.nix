@@ -31,6 +31,13 @@ let
 
   desc = prJobsets // {
     "main" = mkFlakeJobset "main" 100;
+    "test" = mkFlakeJobset "main" 100 // {
+      inputs.nixpkgs = {
+        value = "https://github.com/NixOS/nixpkgs nixos-26.05";
+        type = "git";
+        emailresponsible = false;
+      };
+    };
   };
 
   log = {
