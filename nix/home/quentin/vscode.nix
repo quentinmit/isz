@@ -27,6 +27,7 @@
       ms-vscode.mock-debug
       cperezabo.routeros-syntax
       Compilenix.vscode-zonefile
+      tamasfe.even-better-toml
       #marus25.cortex-debug
       #mcu-debug.debug-tracker-vscode
       #mcu-debug.memory-view
