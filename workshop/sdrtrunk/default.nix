@@ -62,7 +62,7 @@ in {
         Group = "sdrtrunk";
         PAMName = "login";
         RuntimeDirectory = "sdrtrunk";
-        ExecStart = "${lib.getExe' pkgs.xpra "xpra"} --no-daemon --bind=%t/sdrtrunk/sdrtrunk.sock --socket-permissions=660 start --start-child=${lib.getExe pkgs.xterm} --exit-with-children=yes --systemd-run=no";
+        ExecStart = ":${lib.getExe' pkgs.xpra "xpra"} --no-daemon --bind=%t/sdrtrunk/sdrtrunk.sock --socket-permissions=660 start --start-child=${lib.getExe pkgs.xterm} --exit-with-children=yes --systemd-run=no --xvfb='xpra_Xdummy -novtswitch -logfile \${XPRA_SESSION_DIR}/Xorg.log -configdir \${XPRA_SESSION_DIR}/xorg.conf.d/$PID -config ${pkgs.xpra}/etc/xpra/xorg.conf +extension GLX +extension RANDR +extension RENDER +extension Composite -extension DOUBLE-BUFFER -nolisten tcp -noreset -auth $XAUTHORITY'";
       };
     };
 
@@ -103,7 +103,6 @@ in {
         pulseaudio
       ] ++ (with gst_all_1; [
         gst-libav
-        gst-vaapi
         gst-plugins-ugly
         gst-plugins-bad
         gst-plugins-base

@@ -1,11 +1,5 @@
 { inputs, pkgs, ... }:
 {
-  disabledModules = [
-    "virtualisation/libvirtd.nix"
-  ];
-  imports = [
-    "${inputs.unstable}/nixos/modules/virtualisation/libvirtd.nix"
-  ];
   isz.networking.vlans = [981];
   systemd.network.networks.vm-plc-guest = {
     matchConfig = {

@@ -18,7 +18,10 @@
   };
 
   security.polkit = {
-    debug = true;
+    extraArgs = [
+      # Remove --no-debug so we get the log messages below.
+      "--log-level=notice"
+    ];
     extraConfig = ''
       polkit.addRule(function(action, subject) {
         if (action.id === "org.freedesktop.machine1.shell") {

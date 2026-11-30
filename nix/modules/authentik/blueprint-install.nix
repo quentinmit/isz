@@ -2,19 +2,10 @@
 let
   cfg = config.services.authentik;
   sopsPlaceholder = config.sops.placeholder;
-  format = pkgs.formats.yaml {};
-  blueprintFile = (format.generate "blueprint.yaml" cfg.blueprint).overrideAttrs {
-    buildCommand = ''
-      valuePath="$TMPDIR/value"
-      printf "%s" "$value" > "$valuePath"
-      json2yaml --yaml-width inf "$valuePath" | sed -e "
-        s/'\!\([A-Za-z_]\+\) \(.*\)'/\!\1 \2/
-        s/^\!\!/\!/
-        T
-        s/'''/'/g
-      " > "$out"
-    '';
+  format = pkgs.formats.yaml {
+    tags = true;
   };
+  blueprintFile = format.generate "blueprint.yaml" cfg.blueprint;
   inherit (config.lib.authentik) keyOf find findApp findProvider findGroup findFlow findScope findSAMLPropertyMapping;
   signing_key = find "authentik_crypto.certificatekeypair" "name" "authentik Self-signed Certificate";
 in {

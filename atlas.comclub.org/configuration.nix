@@ -70,8 +70,7 @@
       ''dyndbg="file drivers/base/firmware_loader/main.c +fmp"''
     ];
 
-    extraModulePackages = [((pkgs.callPackage ../nix/kernel-module.nix {
-      inherit (config.boot.kernelPackages) kernel;
+    extraModulePackages = [((config.boot.kernelPackages.callPackage ../nix/kernel-module.nix {
       modulePath = "drivers/edac";
     }).overrideAttrs {
       patches = [

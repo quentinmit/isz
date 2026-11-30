@@ -82,7 +82,6 @@
     loader.systemd-boot.graceful = true;
 
     tmp.useTmpfs = true;
-    initrd.systemd.enable = true;
     initrd.systemd.network = config.systemd.network;
     initrd.availableKernelModules = [
       # Display

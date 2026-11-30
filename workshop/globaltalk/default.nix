@@ -4,8 +4,7 @@
     ./router.nix
   ];
 
-  boot.extraModulePackages = [((pkgs.callPackage ../../nix/kernel-module.nix {
-    inherit (config.boot.kernelPackages) kernel;
+  boot.extraModulePackages = [((config.boot.kernelPackages.callPackage ../../nix/kernel-module.nix {
     modulePath = "net/appletalk";
   }).overrideAttrs {
     patches = [
@@ -38,7 +37,10 @@
   };
 
   security.polkit = {
-    debug = true;
+    extraArgs = [
+      # Remove --no-debug so we get the log messages below.
+      "--log-level=notice"
+    ];
     extraConfig = ''
       polkit.addRule(function(action, subject) {
         if (action.id === "org.freedesktop.machine1.shell") {

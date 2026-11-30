@@ -81,7 +81,7 @@
         };
         jupyterPath = jupyter-kernel.create { inherit definitions; };
         opa = oldAttrs: {
-          makeWrapperArgs = (oldAttrs.makeWrapperArgs or []) ++ ["--set JUPYTER_PATH ${jupyterPath}"];
+          makeWrapperArgs = (oldAttrs.makeWrapperArgs or []) ++ ["--set" "JUPYTER_PATH" jupyterPath];
           doCheck = false;
         };
         ps2 = ps.override {
@@ -103,7 +103,7 @@
         alabaster
         ansible
         ansible-core
-        aocd
+        advent-of-code-data
         #argparse-manpage
         #astroplan
         astropy
@@ -137,7 +137,7 @@
         ecdsa
         epc
         ephem
-        euporie
+        #broken euporie
         flake8
         pep8-naming
         fonttools
@@ -197,6 +197,7 @@
         matplotlib
         basemap
         matplotlib-inline
+        #broken mip
         more-itertools
         netaddr
         networkx
@@ -223,7 +224,7 @@
         pydot
         pyelftools
         pygit2
-        #unsupported pyglet
+        pyglet
         pygments
         pykerberos
         pylint
@@ -239,7 +240,7 @@
         regex
         reportlab
         requests
-        #requests-gssapi
+        requests-gssapi
         requests-oauthlib
         requests-toolbelt
         rfc3986
@@ -265,8 +266,7 @@
         sphinxcontrib-serializinghtml
         sqlalchemy
         structlog
-        #suds
-        #broken suds-jurko
+        suds
         sympy
         tables
         tabulate
@@ -276,14 +276,14 @@
         tomlkit
         tqdm
         twisted
-        #unsupported on py310 uncompyle6
+        uncompyle6
         unicodedata2
         unidecode
         #upnp-inspector
         websocket-client
         websockets
         wheel
-        #broken build xdis
+        xdis
         xmldiff
         z3-solver
         zipp
@@ -293,7 +293,6 @@
         pyqtgraph
       ] ++ lib.optionals config.isz.quentin.radio.enable [
         soapysdr-with-plugins
-      ] ++ lib.optional mip.meta.available mip
-      ); in pyenv)
+      ]); in pyenv)
   ];
 }

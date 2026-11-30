@@ -1,32 +1,34 @@
-{ pkgs, lib, modulePath, kernel ? pkgs.linuxPackages_latest.kernel }:
+{
+  modulePath,
 
-pkgs.stdenv.mkDerivation {
-  pname = "kernel-module";
-  inherit (kernel) src version postPatch nativeBuildInputs;
+  stdenv,
+  kernel,
+  kernelModuleMakeFlags,
+  lib,
+}:
+
+stdenv.mkDerivation {
+  pname = lib.strings.sanitizeDerivationName "kernel-module-${modulePath}";
+  inherit (kernel) src version postPatch;
+
+  nativeBuildInputs = kernel.moduleBuildDependencies;
 
   kernel_dev = kernel.dev;
-  kernelVersion = kernel.modDirVersion;
+  BUILT_KERNEL = "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build";
 
-  inherit modulePath;
-
-  buildPhase = ''
-    BUILT_KERNEL=$kernel_dev/lib/modules/$kernelVersion/build
-
+  preBuild = ''
     cp $BUILT_KERNEL/Module.symvers .
     cp $BUILT_KERNEL/.config        .
     cp $kernel_dev/vmlinux          .
-
-    make "-j$NIX_BUILD_CORES" modules_prepare
-    make "-j$NIX_BUILD_CORES" M=$modulePath modules
   '';
 
-  installPhase = ''
-    make \
-      INSTALL_MOD_PATH="$out" \
-      XZ="xz -T$NIX_BUILD_CORES" \
-      M="$modulePath" \
-      modules_install
-  '';
+  makeFlags = [
+    "M=${modulePath}"
+    "INSTALL_MOD_PATH=${placeholder "out"}"
+    "INSTALL_MOD_DIR=updates"
+  ] ++ kernelModuleMakeFlags;
+
+  installTargets = [ "modules_install" ];
 
   meta = {
     description = "${modulePath} kernel module";

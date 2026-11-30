@@ -1,11 +1,9 @@
-{ lib, config, pkgs, ... }:
+{ lib, config, ... }:
 {
   options.isz.telegraf.greptimedb = {
     enable = lib.mkEnableOption "greptimedb output";
   };
   config = lib.mkIf config.isz.telegraf.greptimedb.enable {
-    # Telegraf 1.40.0 fixes PRW: https://github.com/influxdata/telegraf/pull/19325
-    services.telegraf.package = assert lib.versionOlder pkgs.telegraf.version "1.40.0"; pkgs.unstable.telegraf;
     services.telegraf.extraConfig = {
       outputs.influxdb_v2 = [{
         alias = "greptimedb";

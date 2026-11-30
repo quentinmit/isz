@@ -154,12 +154,12 @@ in {
         namepass = ["snmp-mikrotik-gauges"];
         source = ''
           def apply(metric):
-            name = metric.tags.pop("name")
-            value = metric.fields.pop("value")
-            unit = metric.tags.get("unit")
-            if unit and unit[0] == "d":
+            name = metric.tags.pop('name')
+            value = metric.fields.pop('value')
+            unit = metric.tags.get('unit')
+            if unit and unit[0] == 'd':
               value /= 10.
-              metric.tags["unit"] = unit[1:]
+              metric.tags['unit'] = unit[1:]
             metric.fields[name] = value
             return metric
         '';
@@ -168,7 +168,7 @@ in {
         namepass = ["snmp-memory-usage"];
         source = ''
           def apply(metric):
-            units = metric.fields.pop("allocation-units")
+            units = metric.fields.pop('allocation-units')
             if units:
               for f, v in metric.fields.items():
                 metric.fields[f] = v * units

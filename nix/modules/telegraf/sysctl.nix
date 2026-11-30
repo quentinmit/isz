@@ -45,8 +45,8 @@ in {
         namepass = ["sysctl"];
         source = ''
           def apply(metric):
-            variable = metric.tags.pop("path").removeprefix("/proc/sys/").replace("/", ".")
-            metric.fields[variable] = metric.fields.pop("value")
+            variable = metric.tags.pop('path').removeprefix('/proc/sys/').replace('/', '.')
+            metric.fields[variable] = metric.fields.pop('value')
             return [metric]
         '';
       }];

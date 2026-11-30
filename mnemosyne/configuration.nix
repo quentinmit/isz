@@ -23,7 +23,6 @@
   boot = {
     loader.grub.enable = true;
 
-    initrd.systemd.enable = true;
     initrd.systemd.emergencyAccess = true;
     initrd.network.enable = true;
     initrd.network.ssh.enable = true;

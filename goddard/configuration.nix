@@ -10,7 +10,7 @@
   nixpkgs.hostPlatform = "x86_64-linux";
   nixpkgs.config.permittedInsecurePackages = [
     "python3.11-youtube-dl-2021.12.17"
-    "segger-jlink-qt4-874"
+    "segger-jlink-qt4-970"
     "segger-systemview-qt4-352a"
     "olm-3.2.16"
   ];

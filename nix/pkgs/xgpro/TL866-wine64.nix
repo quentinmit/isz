@@ -23,7 +23,7 @@ stdenv.mkDerivation (finalAttrs: {
     libusb1
   ];
   nativeBuildInputs = [
-    pkgsCross.mingw32.buildPackages.gcc
+    pkgsCross.mingw-msvcrt-i686.buildPackages.gcc
   ];
   #NIX_DEBUG = 7;
   env.NIX_CFLAGS_COMPILE = "-std=gnu17";

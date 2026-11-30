@@ -1,17 +1,5 @@
 { config, lib, pkgs, inputs, ...}:
 {
-  # Remove unstable overrides when nixpkgs is 26.11
-  disabledModules = [
-    "services/continuous-integration/hydra/default.nix"
-  ];
-  imports = [
-    "${inputs.unstable}/nixos/modules/services/continuous-integration/hydra/default.nix"
-  ];
-  services.hydra.package = assert (!lib.versionAtLeast pkgs.hydra.version "0-unstable-2026-11-03"); pkgs.unstable.hydra;
-  services.hydra.evaluatorPackage = pkgs.unstable.hydra-evaluator;
-  services.hydra.queueRunner.package = pkgs.unstable.hydra-queue-runner;
-  services.hydra.ws.package = pkgs.unstable.hydra-ws;
-
   sops.secrets."hydra/tokens/workshop".owner = "hydra-queue-runner";
   sops.secrets."hydra/tokens/build-arm" = {
     owner = "hydra-queue-runner";

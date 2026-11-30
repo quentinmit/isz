@@ -9,19 +9,14 @@ in {
       default = config.sops.defaultSopsFile;
     };
   };
-  # Remove unstable overrides when nixpkgs is 26.11
-  imports = [
-    "${inputs.unstable}/nixos/modules/services/continuous-integration/hydra/builder.nix"
-  ];
   config = lib.mkIf cfg.enable {
     services.hydra-builder.package =
-      assert (!lib.versionAtLeast pkgs.hydra.version "0-unstable-2026-11-03");
-      (pkgs.unstable.hydra-builder.override { withOtel = true; })
+      (pkgs.hydra-builder.override { withOtel = true; })
       .overrideAttrs (old: let
         patches = [
           ../../../pkgs/hydra/otel.patch
         ];
-        cargoHash = "sha256-4JR8vqy+eQX5JSRDgoFCkjjU0OTFaoba6DxeJohpaq8=";
+        cargoHash = "sha256-wEIYY+VKdNh1GOHix/YS6rsKDpPmQ8oRkcbO1eIwh+k=";
       in {
         patches = (old.patches or []) ++ patches;
         cargoDeps = pkgs.rustPlatform.fetchCargoVendor {

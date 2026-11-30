@@ -22,7 +22,6 @@
   networking.hostName = "heartofgold";
   networking.hostId = "8daa50bc";
 
-  boot.initrd.systemd.enable = true;
   boot.zfs.forceImportRoot = false;
   boot.kernelModules = [
     "nct6775" # For sensors

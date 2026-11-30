@@ -1,6 +1,12 @@
 {
+  aws-lc,
   cacert,
+  libgit2,
+  oniguruma,
   protobuf,
+  pkg-config,
+  rust-jemalloc-sys-unprefixed,
+  zstd,
   lib,
   fetchFromGitHub,
   rustPlatform,
@@ -9,12 +15,12 @@
   nodejs,
   pnpmBuildHook,
   pnpmConfigHook,
-  pnpm_9,
+  pnpm_10,
   fetchPnpmDeps,
   withEnterprise ? false,
 }:
 let
-  pnpm = pnpm_9.override {
+  pnpm = pnpm_10.override {
     # Vulnerabilities in package fetching do not matter when the result is hashed by Nix.
     knownVulnerabilities = [];
   };
@@ -53,7 +59,7 @@ in rustPlatform.buildRustPackage (finalAttrs: {
       inherit (finalAttrs) pname version src;
       inherit pnpm;
       fetcherVersion = 4;
-      hash = "sha256-Hk3bAw07UK2ojMcpqqMpsGW31hoXpjWuKwqc/SoQ3gA=";
+      hash = "sha256-BSJOEixz6UJyDDnWTLWPZU4fo0vOItCx0OpF3uHtDEg=";
     };
 
     installPhase = ''
@@ -64,7 +70,16 @@ in rustPlatform.buildRustPackage (finalAttrs: {
   });
 
   nativeBuildInputs = [
+    pkg-config
     protobuf
+  ];
+
+  buildInputs = [
+    aws-lc
+    libgit2
+    rust-jemalloc-sys-unprefixed
+    oniguruma
+    zstd
   ];
 
   depsExtraArgs.postBuild = ''

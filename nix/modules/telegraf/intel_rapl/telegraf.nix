@@ -7,13 +7,13 @@ in {
   };
   config = lib.mkMerge [
     (lib.mkIf (isNixOS && cfg.enable && cfg.intelRapl) {
-      security.wrappers.intel_rapl_telegraf = {
-        source = pkgs.iszTelegraf.intel_rapl;
-        owner = "root";
-        group = "telegraf";
-        permissions = "u+rx,g+x";
-        setuid = true;
-      };
+      security.sudo.extraRules = [{
+        users = [ "telegraf" ];
+        commands = [{
+          command = "${pkgs.iszTelegraf.intel_rapl}";
+          options = [ "NOSETENV" "NOPASSWD" ];
+        }];
+      }];
       systemd.services.telegraf.reloadTriggers = [pkgs.iszTelegraf.intel_rapl];
     })
     {
@@ -23,7 +23,11 @@ in {
           alias = "intel_rapl";
           restart_delay = "10s";
           data_format = "influx";
-          command = [(if isNixOS then "/run/wrappers/bin/intel_rapl_telegraf" else pkgs.iszTelegraf.intel_rapl)];
+          command =
+            (lib.optional isNixOS "/run/wrappers/bin/sudo")
+            ++ [
+              pkgs.iszTelegraf.intel_rapl
+            ];
           signal = "STDIN";
         }];
       };

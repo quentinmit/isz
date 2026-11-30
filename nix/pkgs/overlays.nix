@@ -137,11 +137,6 @@ in {
   pico-sdk-full = final.pico-sdk.override {
     withSubmodules = true;
   };
-  newlib = prev.newlib.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [
-      ./newlib/fix-texinfo.patch
-    ];
-  });
   kdePackages = prev.kdePackages.overrideScope (kfinal: kprev: {
     konsole = kprev.konsole.overrideAttrs (old: lib.optionalAttrs (!lib.versionAtLeast old.version "25.12") {
       patches = old.patches or [] ++ [
@@ -229,21 +224,11 @@ in {
       };
     }
   );
-  spoolman = prev.spoolman.overridePythonAttrs (old: let
-    version = "0.24.0";
-  in
-    assert lib.versionOlder old.version "0.24.0";
-    {
-      src = old.src.override {
-        rev = "v${version}";
-        hash = "sha256-2E6Z7s/ZQuEbufroKiwHxK1pjUO/hdJ1F29cTfHtNcA=";
-      };
-    });
   zfs_patched = final.callPackage ./zfs_patched {
     configFile = "user";
   };
   kernelPackagesExtensions = prev.kernelPackagesExtensions ++ [(kernel-final: kernel-prev: {
-    zfs_patched = final.callPackage ./zfs_patched {
+    zfs_patched = kernel-final.callPackage ./zfs_patched {
       configFile = "kernel";
       pkgs = final;
       inherit (kernel-final) kernel;

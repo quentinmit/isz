@@ -15,14 +15,14 @@
       # Work around https://github.com/influxdata/telegraf/issues/17205
       # The influxdb_v2 output drops an entire batch of metrics if there is a NaN value in any of them.
       source = ''
-        load("logging.star", "log")
+        load('logging.star', 'log')
         nan = float('nan')
 
         def apply(metric):
           for k, v in metric.fields.items():
             if v == nan:
               metric.fields.pop(k)
-              log.warn("Dropped NaN value: metric {} field {}".format(metric.name, k))
+              log.warn('Dropped NaN value: metric {} field {}'.format(metric.name, k))
           return metric
         '';
     }];

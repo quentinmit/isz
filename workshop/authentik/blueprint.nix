@@ -5,8 +5,10 @@ let
     model = "authentik_blueprints.metaapplyblueprint";
     attrs.identifiers.name = name;
   };
-  keyOf = id: "!KeyOf ${id}";
-  find = type: field: value: "!Find [${type}, [${field}, ${value}]]";
+  keyOf = id: { "!KeyOf" = id; };
+  find = type: field: value: {
+    "!Find" = [type [field value]];
+  };
   findFlow = find "authentik_flows.flow" "slug";
   findSource = find "authentik_core.source" "slug";
   findScope = find "authentik_providers_oauth2.scopemapping" "managed";

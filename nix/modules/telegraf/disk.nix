@@ -31,11 +31,11 @@
           namepass = ["scsi"];
           source = ''
             def apply(metric):
-              parts = metric.tags.pop("sysfs_path").split("/")
+              parts = metric.tags.pop('sysfs_path').split('/')
               name = parts[3]
               field = parts[5]
-              metric.tags["name"] = name
-              metric.fields[field] = int(metric.fields.pop("value"), 0)
+              metric.tags['name'] = name
+              metric.fields[field] = int(metric.fields.pop('value'), 0)
               return [metric]
           '';
         }];

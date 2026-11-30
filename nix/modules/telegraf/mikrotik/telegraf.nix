@@ -16,9 +16,9 @@ in {
         source = ''
           def apply(m1):
             m2 = deepcopy(m1, track=True)
-            m1.tags["influxdb_bucket"] = ""
-            m2.tags["greptimedb_database"] = "mikrotik"
-            m2.name = m2.name.removeprefix("mikrotik-").replace("/", ":")
+            m1.tags['influxdb_bucket'] = ${"''"}
+            m2.tags['greptimedb_database'] = 'mikrotik'
+            m2.name = m2.name.removeprefix('mikrotik-').replace('/', ':')
             return [m1, m2]
         '';
       }];

@@ -32,7 +32,7 @@
         csdr
         fldigi
         flrig
-        pothos
+        #deprecated pothos
         qradiolink
         sdrangel
       ] ++ lib.optionals (!(pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64)) [

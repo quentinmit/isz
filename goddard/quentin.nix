@@ -45,7 +45,20 @@
         plasma-homeassistant
         zapzap
         xgpro
-        mathematica
+        # TODO: https://github.com/NixOS/nixpkgs/pull/594867
+        (assert mathematica.src.outputHash == "sha256-VzK8CuOhk4sOO5CL4z3rfpY5631F2RN6c0Dh8cExeeg=";
+        mathematica.override {
+          versionInfo = {
+            version = "15.0.1";
+            lang = "en";
+            language = "English";
+            # Get this hash via a command similar to this:
+            # nix-hash --type sha256 --sri \
+            # $(nix store add-path Wolfram_XX.X.X_BNDL_LINUX.sh --name 'Wolfram_XX.X.X_BNDL_LINUX.sh')
+            hash = "sha256-bRS+BzC/sH6d6EFz2pP0rAolwgb2Zpzfbxn45mQBb40=";
+            installer = "Wolfram_15.0.1.sh";
+          };
+        })
       ];
 
       services.baloo.indexHiddenFolders = lib.mkForce false;

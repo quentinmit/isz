@@ -30,8 +30,7 @@ in {
         sox
         tsduck
         yt-dlp
-      ] ++ available youtube-dl
-        ++ available jellycli
+      ] ++ available jellycli
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         dvdbackup
         mikmod
@@ -81,9 +80,6 @@ in {
           c = "script_message show-clock";
         };
       };
-      xdg.configFile."youtube-dl/config".text = ''
-        --netrc
-      '';
       xdg.configFile."yt-dlp/config".text = ''
         --ap-mso Spectrum
         --netrc

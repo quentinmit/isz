@@ -127,8 +127,8 @@ in {
         openocd
       ] ++ lib.optionals stdenv.hostPlatform.isLinux [
         unstable.fritzing
-        teensyduino
-      ] ++ available arduino-ide;
+      ] ++ available arduino-ide
+        ++ lib.optional (arduino-core-unwrapped.override { withGui = true; withTeensyduino = true; }).meta.available teensyduino;
     })
     # Rust development
     {
@@ -200,12 +200,12 @@ in {
     # Development
     {
       home.packages = with pkgs; [
-        pkgsCross.mingwW64.buildPackages.bintools
+        pkgsCross.mingw-msvcrt-x86_64.buildPackages.bintools
         (lib.lowPrio (pkgs.extend (self: super: {
           threadsCross.model = "win32";
           threadsCross.package = null;
-        })).pkgsCross.mingw32.stdenv.cc)
-        (lib.lowPrio pkgsCross.mingwW64.stdenv.cc)
+        })).pkgsCross.mingw-msvcrt-i686.stdenv.cc)
+        (lib.lowPrio pkgsCross.mingw-msvcrt-x86_64.stdenv.cc)
         #already binutils
         cdecl
         dtc
@@ -470,7 +470,7 @@ in {
     }
     (lib.mkIf config.isz.graphical {
       home.packages = with pkgs; [
-        rdesktop
+        #deprecated rdesktop
         transmission_4
         bruno
       ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
@@ -586,7 +586,7 @@ in {
     (lib.mkIf config.isz.quentin.texlive {
       home.packages = with pkgs; [
         rubber
-        texlive.combined.scheme-full
+        texliveFull
       ] ++ lib.optionals config.isz.graphical [
         texstudio
       ] ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && config.isz.graphical) [

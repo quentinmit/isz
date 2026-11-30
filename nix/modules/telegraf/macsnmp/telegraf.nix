@@ -188,18 +188,18 @@ in {
 
         source = ''
           def apply(metric):
-            if "rangeEnd" in metric.tags and "rangeStart" in metric.tags and metric.tags["rangeEnd"] == "0":
-              metric.tags["rangeEnd"] = metric.tags["rangeStart"]
-            if "type" in metric.tags and "nextHop" in metric.fields:
-              h = metric.fields["nextHop"]
-              t = metric.tags["type"]
-              if t == "2":
+            if 'rangeEnd' in metric.tags and 'rangeStart' in metric.tags and metric.tags['rangeEnd'] == '0':
+              metric.tags['rangeEnd'] = metric.tags['rangeStart']
+            if 'type' in metric.tags and 'nextHop' in metric.fields:
+              h = metric.fields['nextHop']
+              t = metric.tags['type']
+              if t == '2':
                 # AppleTalk
-                h = "%s.%s" % (h[:4], h[4:])
-              elif t == "1":
+                h = '%s.%s' % (h[:4], h[4:])
+              elif t == '1':
                 # Other (IP)
-                h = "%d.%d.%d.%d" % tuple([int(h[i:i+2], 16) for i in range(0, 8, 2)])
-              metric.fields["nextHop"] = h
+                h = '%d.%d.%d.%d' % tuple([int(h[i:i+2], 16) for i in range(0, 8, 2)])
+              metric.fields['nextHop'] = h
             return [metric]
         '';
       }

@@ -1,4 +1,3 @@
-{ inputs, ... }:
 { config, options, pkgs, lib, ... }:
 with import ./lib.nix { inherit config pkgs lib; };
 let
@@ -7,10 +6,6 @@ in {
   imports = [
     ./V2.nix
     ./munin.nix
-    "${inputs.unstable}/nixos/modules/services/monitoring/grafana.nix"
-  ];
-  disabledModules = [
-    "services/monitoring/grafana.nix"
   ];
   options = with lib;
     let

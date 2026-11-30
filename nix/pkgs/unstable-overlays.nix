@@ -69,11 +69,6 @@ in {
       (lib.cmakeBool "I_WANT_TO_USE_GCC" true)
     ];
   });
-  gerbv = prev.gerbv.overrideAttrs (old: lib.optionalAttrs (!lib.versionOlder "2.10.0" old.version) {
-    env = prev.env or {} // {
-      NIX_CFLAGS_COMPILE = "-std=gnu17";
-    };
-  });
   openbabel = prev.openbabel.overrideAttrs (old: lib.optionalAttrs (!lib.elem "test_align_4" old.disabledTests) {
     # https://github.com/NixOS/nixpkgs/pull/482731
     disabledTests = old.disabledTests ++ [

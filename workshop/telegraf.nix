@@ -124,15 +124,15 @@
           {
             namepass = ["ping"];
             source = ''
-              tags = ${builtins.toJSON (builtins.listToAttrs (map (value: { name = value.host; value = lib.filterAttrs (name: _: name != "ipv4" && name != "ipv6") value; }) pingTargets))}
+              tags = ${lib.replaceString "\"" "'" (builtins.toJSON (builtins.listToAttrs (map (value: { name = value.host; value = lib.filterAttrs (name: _: name != "ipv4" && name != "ipv6") value; }) pingTargets)))}
               def apply(metric):
-                url = metric.tags.get("url")
+                url = metric.tags.get('url')
                 extra = tags.get(url)
                 if extra:
                   extra = dict(extra)
-                  extra.pop("host")
-                  if "exchanges" in extra:
-                    extra["exchanges"] = ", ".join(extra["exchanges"])
+                  extra.pop('host')
+                  if 'exchanges' in extra:
+                    extra['exchanges'] = ', '.join(extra['exchanges'])
                   metric.tags.update(extra)
                 return metric
             '';
@@ -203,20 +203,20 @@
           namepass = ["weatherflow_*"];
           order = 20;
           source = ''
-            load("time.star", "time")
+            load('time.star', 'time')
             state = dict()
             def tag_key(tags):
               return tuple(tags.items())
             def apply(metric):
-              device = metric.tags.get("device")
-              name = metric.name.lstrip("weatherflow_")
-              if "replay" in metric.fields:
+              device = metric.tags.get('device')
+              name = metric.name.lstrip('weatherflow_')
+              if 'replay' in metric.fields:
                  # Ignore replayed data
                  return []
-              if name == "config":
+              if name == 'config':
                  if device not in state:
                    state[device] = dict()
-                 state[device][metric.tags["field"]] = dict(metric.fields)
+                 state[device][metric.tags['field']] = dict(metric.fields)
                  return []
               else:
                 out = {}
@@ -224,13 +224,13 @@
                   tags = state.get(device, {}).get(field, {})
                   key = tag_key(tags)
                   if key not in out:
-                    out[key] = Metric(metric.tags["observation_type"])
+                    out[key] = Metric(metric.tags['observation_type'])
                     out[key].time = metric.time
                     out[key].tags.update(metric.tags)
-                    out[key].tags.pop("observation_type")
+                    out[key].tags.pop('observation_type')
                     out[key].tags.update(tags)
-                  if type(value) == type("str") and len(value) == 25 and value[10] == "T":
-                    t = time.parse_time(value, "2006-01-02T15:04:05Z07:00")
+                  if type(value) == type('str') and len(value) == 25 and value[10] == 'T':
+                    t = time.parse_time(value, '2006-01-02T15:04:05Z07:00')
                     value = t.unix
                   out[key].fields[field] = value
                 return out.values()

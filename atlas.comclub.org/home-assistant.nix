@@ -148,7 +148,7 @@ in {
     serviceConfig.RestrictAddressFamilies = lib.mkForce "AF_INET AF_INET6 AF_NETLINK";
   };
   services.nginx = {
-    upstreams.homeassistant.servers."[::1]:${toString config.services.home-assistant.config.http.server_port}" = {};
+    upstreams.homeassistant.servers."[::1]:8123" = {};
     upstreams.zwave.servers."127.0.0.1:8091" = {};
     virtualHosts = {
       "homeassistant.comclub.org" = lib.mkIf config.services.home-assistant.enable {

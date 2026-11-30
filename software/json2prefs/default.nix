@@ -1,8 +1,7 @@
-{ stdenv
-, jre
-, jdk
-, maven
-, makeWrapper
+{
+  jre,
+  maven,
+  makeWrapper,
 }:
 maven.buildMavenPackage {
   pname = "json2prefs";
@@ -10,7 +9,7 @@ maven.buildMavenPackage {
 
   src = ./.;
 
-  mvnHash = "sha256-20ZFZzDg942oua1JsY45FR+D86BkACRQ91Qc1QHXg7M=";
+  mvnHash = "sha256-/DDO7YtQligE3E3pH5K/Yil+QdxJEfBLZswFJYfuKbY=";
 
   nativeBuildInputs = [
     makeWrapper

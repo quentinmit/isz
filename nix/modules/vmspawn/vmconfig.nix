@@ -32,7 +32,6 @@
   boot.loader.systemd-boot.enable = false;
   boot.loader.supportsInitrdSecrets = true;
 
-  boot.initrd.systemd.enable = true;
   boot.initrd.systemd.root = "gpt-auto";
   boot.initrd.systemd.emergencyAccess = lib.mkDefault true;
 

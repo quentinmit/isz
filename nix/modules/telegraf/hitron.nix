@@ -197,10 +197,10 @@ in {
           namepass = ["hitron-dsinfo" "hitron-dsofdminfo"];
           source = ''
             def fixOctets(metric):
-              for field in ["correcteds", "uncorrect", "dsoctets"]:
+              for field in ['correcteds', 'uncorrect', 'dsoctets']:
                 if field in metric.fields:
                   value = metric.fields[field]
-                  parts = value.split(" * 2e32 + ")
+                  parts = value.split(' * 2e32 + ')
                   out = int(parts[-1])
                   if len(parts) > 1:
                     out += int(parts[0]) << 32
@@ -214,21 +214,21 @@ in {
           namepass = ["hitron-sysinfo"];
           source = ''
             def fixUptime(metric):
-              if "systemUptime" in metric.fields:
-                parts = metric.fields["systemUptime"].split(":")
+              if 'systemUptime' in metric.fields:
+                parts = metric.fields['systemUptime'].split(':')
                 out = 0.0
                 for part in parts:
                   value = int(part[:-1])
-                  if part[-1] == "s":
+                  if part[-1] == 's':
                     out += value
-                  elif part[-1] == "m":
+                  elif part[-1] == 'm':
                     out += value * 60
-                  elif part[-1] == "h":
+                  elif part[-1] == 'h':
                     out += value * 3600
                   else:
-                    print("Unknown unit", part)
+                    print('Unknown unit', part)
                     return
-                metric.fields["systemUptime"] = out
+                metric.fields['systemUptime'] = out
             def apply(metric):
               fixUptime(metric)
               return [metric]

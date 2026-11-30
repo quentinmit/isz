@@ -131,7 +131,7 @@ let
 
     # Performance tools
     atop
-    below
+    #broken on aarch64 below
     btop
     iotop
     psmisc
@@ -150,6 +150,6 @@ let
 
     # Utilities
     util-linux
-  ];
+  ] ++ lib.optional (!pkgs.stdenv.hostPlatform.isAarch64) below;
 in
 packages
