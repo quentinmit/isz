@@ -10,7 +10,7 @@ import logging
 import sys
 import time
 from typing import Iterable
-from pyparsing import Combine, Word, hexnums, alphas, alphanums, dictOf, QuotedString, Forward, Group, Optional, Suppress, delimitedList, ParseException
+from pyparsing import Combine, Word, hexnums, alphas, alphanums, dict_of, QuotedString, Forward, Group, Optional, Suppress, DelimitedList, ParseException
 
 
 class MyPoint(Point):
@@ -236,8 +236,8 @@ FIELDS = {
 
 def parse_js(text: str) -> object:
     """Parse JavaScript text (not valid JSON, unfortunately) into a Python data structure."""
-    number = Combine("0x" + Word(hexnums)).setParseAction(lambda toks: int(toks[0], 16))
-    qs = QuotedString("'").setParseAction(
+    number = Combine("0x" + Word(hexnums)).set_parse_action(lambda toks: int(toks[0], 16))
+    qs = QuotedString("'").set_parse_action(
         lambda toks: bytes(
             map(
                 lambda i: int(''.join(i), 16),
@@ -248,13 +248,13 @@ def parse_js(text: str) -> object:
     array = Forward()
     obj = Forward()
     value = (number | qs | array | obj)
-    array << Group(Suppress("[") + Optional(delimitedList(value)) + Suppress("]"))
+    array << Group(Suppress("[") + Optional(DelimitedList(value)) + Suppress("]"))
     key = Word(alphas, alphanums)
     obj << (
-        Suppress("{") + dictOf(Suppress(Optional(",")) + key + Suppress(":"), value) + Suppress("}")
-    ).setParseAction(lambda toks: toks.asDict())
+        Suppress("{") + dict_of(Suppress(Optional(",")) + key + Suppress(":"), value) + Suppress("}")
+    ).set_parse_action(lambda toks: toks.asDict())
     try:
-        return value.parseString(text).asList()[0]
+        return value.parse_string(text).asList()[0]
     except ParseException:
         logging.exception("failed to parse %s", text)
         raise
