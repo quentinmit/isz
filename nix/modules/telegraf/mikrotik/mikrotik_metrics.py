@@ -656,6 +656,7 @@ TAGS = {
     ),
     "/interface": Resource(
         tag_props={
+            "vrf",
             "name",
             "default-name",
             "type",
@@ -693,6 +694,8 @@ TAGS = {
             "class-id": to_str,
             "host-name": to_str,
             "last-seen": to_duration,
+            "expires-after": to_duration,
+            "radius": to_bool,
         },
     ),
     "/ip/ipsec/active-peers": Resource(
@@ -716,7 +719,6 @@ TAGS = {
             "disabled",
             "dynamic",
             "default",
-            #"invalid",
             "template",
             "proposal",
             "peer",
@@ -734,12 +736,45 @@ TAGS = {
             "ph2-state": to_str,
             "sa-src-address": to_str,
             "sa-dst-address": to_str,
+            "invalid": to_bool,
+            "tunnel": to_bool,
+            "ph2-count": to_int,
+            "active": to_bool,
         },
     ),
-    "/ip/ipsec/statistics": Resource(),
+    "/ip/ipsec/statistics": Resource(
+        field_types={
+            "in-errors": to_int,
+            "in-buffer-errors": to_int,
+            "in-header-errors": to_int,
+            "in-no-states": to_int,
+            "in-state-protocol-errors": to_int,
+            "in-state-mode-errors": to_int,
+            "in-state-sequence-errors": to_int,
+            "in-state-expired": to_int,
+            "in-state-mismatches": to_int,
+            "in-state-invalid": to_int,
+            "in-template-mismatches": to_int,
+            "in-no-policies": to_int,
+            "in-policy-blocked": to_int,
+            "in-policy-errors": to_int,
+            "out-errors": to_int,
+            "out-bundle-errors": to_int,
+            "out-bundle-check-errors": to_int,
+            "out-no-states": to_int,
+            "out-state-protocol-errors": to_int,
+            "out-state-mode-errors": to_int,
+            "out-state-sequence-errors": to_int,
+            "out-state-expired": to_int,
+            "out-policy-blocked": to_int,
+            "out-policy-dead": to_int,
+            "out-policy-errors": to_int,
+        }
+    ),
     "/ip/address": Resource(
         tag_props={
             "comment",
+            "vrf",
             "actual-interface",
             "interface",
             "dynamic",
@@ -754,6 +789,7 @@ TAGS = {
     "/ipv6/address": Resource(
         tag_props={
             "comment",
+            "vrf",
             "actual-interface",
             "interface",
             "dynamic",
@@ -766,16 +802,21 @@ TAGS = {
         },
         field_types={
             "address": to_str,
+            "invalid": to_bool,
+            "slave": to_bool,
+            "deprecated": to_bool,
         },
     ),
     "/ip/dhcp-client": Resource(
         tag_props={
             "comment",
+            "name",
             "interface",
             "request",
             "dynamic",
             "disabled",
             "add-default-route",
+            "default-route-tables",
             "default-route-distance",
             "dhcp-options",
             "use-peer-dns",
@@ -894,6 +935,7 @@ TAGS = {
     ),
     "/interface/bridge": Resource(
         tag_props={
+            "comment",
             "name",
             "mac-address",
             "admin-mac",
@@ -914,6 +956,7 @@ TAGS = {
             "dhcp-snooping": None,
             "igmp-snooping": None,
             "protocol-mode": to_str,
+            "priority": to_int_baseN,
         },
         monitor=MonitorRequest(
             field_types={
@@ -962,6 +1005,9 @@ TAGS = {
             "unknown-unicast-flood": None,
             "status": lambda b, v: {f"{b}-in-bridge": v == "in-bridge"},
             "role": to_str,
+            "designated-bridge-id": to_str,
+            "designated-port-id": to_str,
+            "port-id": to_str,
         },
         monitor=MonitorRequest(
             tag_props={
@@ -971,6 +1017,11 @@ TAGS = {
                 "role": to_str,
                 "hw-offload-group": to_str,
                 "status": lambda b, v: {f"{b}-in-bridge": v == "in-bridge"},
+                "tx-rx-bpdu": None, # also in main response
+                "tx-rx-tc": None, # also in mail response
+                "designated-bridge-id": to_str,
+                "designated-port-id": to_str,
+                "port-id": to_str,
             },
         ),
     ),
