@@ -17,6 +17,10 @@
       enable = true;
       pkiBundle = "/etc/secureboot";
     };
+    boot.initrd.systemd.storePaths = lib.mkIf config.boot.initrd.clevis.enable [
+      "${pkgs.tpm2-tools}/bin/tpm2_policypcr"
+      "${pkgs.tpm2-tools}/bin/tpm2_startauthsession"
+    ];
     environment.systemPackages = with pkgs; [
       efitools
       sbctl
