@@ -116,10 +116,11 @@ in {
               unique_id = "receiver_volume";
               default_entity_id = "sensor.receiver_volume";
               unit_of_measurement = "dB";
+              attributes.suggested_display_precision = 1;
               state = ''
                 {% if is_state('media_player.rx_v485_64cab8', 'on')  %}
                 {% set n = states.media_player.rx_v485_64cab8.attributes.volume_level|float %}
-                {{ '%.1f'%( (-1.0+n)*100.0|round(0.0) ) }}
+                {{ (-1.0+n)*100.0 }}
                 {% else %}
                 -80.0
                 {% endif %}'';
