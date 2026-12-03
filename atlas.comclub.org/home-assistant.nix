@@ -48,8 +48,10 @@ in {
       "mikrotik"
       "mjpeg"
       "mobile_app"
+      "notify"
       "person"
       "samsungtv"
+      "smtp"
       "websocket_api"
       "yamaha"
       "yamaha_musiccast"
@@ -66,10 +68,19 @@ in {
         currency = "USD";
         country = "US";
       };
-      http = {
-        trusted_proxies = [ "::1" "127.0.0.1" ];
-        use_x_forwarded_for = true;
-      };
+      # TODO: Move this into runtime configuration.
+      #http = {
+      #  trusted_proxies = [ "::1" "127.0.0.1" ];
+      #  use_x_forwarded_for = true;
+      #};
+      #
+      #notify = [{
+      #  name = "smtp";
+      #  platform = "smtp";
+      #  encryption = "none";
+      #  sender = "homeassistant@comclub.org";
+      #  recipient = "quentin@comclub.org";
+      #}];
       recorder = {
         auto_purge = false;
         db_url = "postgresql://@/${dbName}";
@@ -85,14 +96,6 @@ in {
       script = "!include scripts.yaml";
       "scene ui" = "!include scenes.yaml";
 
-      notify = [{
-        name = "smtp";
-        platform = "smtp";
-        encryption = "none";
-        sender = "homeassistant@comclub.org";
-        recipient = "quentin@comclub.org";
-      }];
-
       light = [{
         platform = "switch";
         name = "Upstairs Hall Lights";
@@ -105,20 +108,23 @@ in {
         host = "receiver.comclub.org";
       }];
 
-      sensor = [
+      template = [
         {
-          platform = "template";
-          sensors.receiver_volume = {
-            value_template = ''
-              {% if is_state('media_player.rx_v485_64cab8', 'on')  %}
-              {% set n = states.media_player.rx_v485_64cab8.attributes.volume_level|float %}
-              {{ '%.1f'%( (-1.0+n)*100.0|round(0.0) ) }}
-              {% else %}
-              -80.0
-              {% endif %}'';
-          friendly_name = "Receiver Volume Level";
-          unit_of_measurement = "dB";
-          };
+          sensor = [
+            {
+              name = "Receiver Volume Level";
+              unique_id = "receiver_volume";
+              default_entity_id = "sensor.receiver_volume";
+              unit_of_measurement = "dB";
+              state = ''
+                {% if is_state('media_player.rx_v485_64cab8', 'on')  %}
+                {% set n = states.media_player.rx_v485_64cab8.attributes.volume_level|float %}
+                {{ '%.1f'%( (-1.0+n)*100.0|round(0.0) ) }}
+                {% else %}
+                -80.0
+                {% endif %}'';
+            }
+          ];
         }
       ];
     };
