@@ -646,11 +646,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1783470417,
-        "narHash": "sha256-nnzzFjdmrT6xSMrferf847qT4IWo+nXzyz8oUZQdSyg=",
+        "lastModified": 1796391824,
+        "narHash": "sha256-r6qGnAnBEnMOqubOQrk//GU1WXF2Z9HHUga7u4AukbY=",
         "owner": "quentinmit",
         "repo": "mosh-server-upnp",
-        "rev": "2cd7b294c542a8e5de3a16971cdeee97ef35ad95",
+        "rev": "de61897720ad7c20ecbf6e31ff9ec8a9bc803f2e",
         "type": "github"
       },
       "original": {

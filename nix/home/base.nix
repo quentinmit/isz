@@ -1,6 +1,6 @@
 { config, pkgs, lib, self, ... }@args:
 let
-  inherit (pkgs.stdenv) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 in {
   options = {
     isz.base = lib.mkEnableOption "base interactive user configuration";
