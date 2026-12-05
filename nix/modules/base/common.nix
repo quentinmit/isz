@@ -8,7 +8,7 @@
     time.timeZone = "America/New_York";
 
     nixpkgs.config.allowUnfree = true;
-    nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+    nixpkgs.config.problems.handlers."gtk+".broken = "ignore";
 
     nix.package = lib.mkDefault pkgs.nixVersions.latest;
 
