@@ -8,7 +8,7 @@
 , file
 , vdeplug4
 , SDL2
-, gtk2
+, gtk3
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "sheepshaver";
@@ -20,7 +20,6 @@ stdenv.mkDerivation (finalAttrs: {
   '';
   postPatch = ''
     cd ../../..
-    patch -p1 < ${./vde.patch}
     cd SheepShaver/src/Unix
   '';
 
@@ -34,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   buildInputs = [
     SDL2
-    gtk2
+    gtk3
     vdeplug4
   ];
   preConfigure = ''
