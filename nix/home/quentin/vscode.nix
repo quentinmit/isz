@@ -31,6 +31,13 @@
       #marus25.cortex-debug
       #mcu-debug.debug-tracker-vscode
       #mcu-debug.memory-view
+      redhat.java
+      vscjava.vscode-gradle
+      vscjava.vscode-java-debug
+      vscjava.vscode-java-dependency
+      vscjava.vscode-java-pack
+      vscjava.vscode-java-test
+      vscjava.vscode-maven
     ] ++ available pkgs.unstable.vscode-extensions.Surendrajat.apklab;
     userSettings = {
       "antigravity.enableTelemetry" = false;
