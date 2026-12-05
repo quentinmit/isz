@@ -30,7 +30,39 @@
       "workshop"
       "build-arm"
     ];
+    queueRunner.package =
+      (pkgs.hydra-queue-runner.override { withOtel = true; })
+      .overrideAttrs (old: let
+        patches = [
+          ../nix/pkgs/hydra/otel.patch
+        ];
+        cargoHash = "sha256-wEIYY+VKdNh1GOHix/YS6rsKDpPmQ8oRkcbO1eIwh+k=";
+      in {
+        patches = (old.patches or []) ++ patches;
+        cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+          inherit (old)
+            pname
+            version
+            src
+          ;
+          patches = (old.cargoDeps.patches or []) ++ patches;
+          hash = cargoHash;
+        };
+        inherit cargoHash;
+      });
+    queueRunner.otel = {
+      enable = true;
+      endpoint = "https://greptimedb.isz.wtf/v1/otlp";
+      protocol = "http/protobuf";
+    };
   };
+  sops.secrets."hydra/queue-runner/greptime_basic_auth" = {};
+  sops.templates."hydra-queue-runner.env".content = ''
+    OTEL_EXPORTER_OTLP_HEADERS=x-greptime-db-name=hydra,authorization=Basic ${config.sops.placeholder."hydra/queue-runner/greptime_basic_auth"}
+    OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-greptime-pipeline-name=greptime_trace_v2,x-greptime-db-name=hydra,authorization=Basic ${config.sops.placeholder."hydra/queue-runner/greptime_basic_auth"}
+  '';
+  systemd.services.hydra-queue-runner.serviceConfig.EnvironmentFile = [config.sops.templates."hydra-queue-runner.env".path];
+
   systemd.sockets.hydra-ws.socketConfig = {
     SocketUser = "nginx";
     SocketMode = "0600";

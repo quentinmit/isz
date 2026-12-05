@@ -6,6 +6,7 @@ let
     "grafana@workshop.isz.wtf" = {};
     "pnio2mqtt@workshop.isz.wtf" = {};
     "hydra-builder@workshop.isz.wtf" = {};
+    "hydra-queue-runner@workshop.isz.wtf" = {};
     "telegraf@bedroom-pi.isz.wtf".sopsFile = ../bedroom-pi/shared-secrets.yaml;
     "pnio2mqtt@bedroom-pi.isz.wtf".sopsFile = ../bedroom-pi/shared-secrets.yaml;
     "telegraf@atlas.comclub.org".sopsFile = ../atlas.comclub.org/shared-secrets.yaml;
