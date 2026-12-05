@@ -100,7 +100,7 @@
         secureJsonData.basicAuthPassword = "$__file{${config.sops.secrets."greptimedb/users/grafana@workshop.isz.wtf".path}}";
         url = "https://greptimedb.isz.wtf/v1/prometheus/";
         jsonData.httpHeaderName1 = "x-greptime-db-name";
-        secureJsonData.httpHeaderValue1 = "prometheus";
+        secureJsonData.httpHeaderValue1 = "$__file{${pkgs.writeText "headervalue1" "prometheus"}}";
         jsonData.pdcInjected = false;
       };
     };

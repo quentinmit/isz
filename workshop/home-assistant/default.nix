@@ -176,9 +176,9 @@ in {
             mode = "yaml";
             title = content.sidebar_title;
             inherit (content) icon show_in_sidebar require_admin;
-            filename = dashboardFormat.generate "${name}.yaml" {
+            filename = lib.toString (dashboardFormat.generate "${name}.yaml" {
               inherit (content) title views;
-            };
+            });
           }) config.services.home-assistant.dashboards //
           {
             lovelace = {

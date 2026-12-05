@@ -77,6 +77,10 @@
     wrap.inputs.nixpkgs.follows = "nixpkgs";
     wrap.inputs.flake-utils.follows = "flake-utils";
     easy-hosts.url = "github:tgirlcloud/easy-hosts";
+    uv2nix.url = "github:pyproject-nix/uv2nix";
+    uv2nix.inputs.nixpkgs.follows = "nixpkgs";
+    authentik.inputs.uv2nix.follows = "uv2nix";
+    nixos-inventree.inputs.uv2nix.follows = "uv2nix";
   };
   outputs = inputs@{ flake-parts, ... }:
     # https://flake.parts/module-arguments.html

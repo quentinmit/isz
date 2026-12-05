@@ -68,7 +68,9 @@
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "systems": "systems",
-        "uv2nix": "uv2nix"
+        "uv2nix": [
+          "uv2nix"
+        ]
       },
       "locked": {
         "lastModified": 1796042339,
@@ -792,7 +794,9 @@
         "pyproject-build-systems": "pyproject-build-systems_2",
         "pyproject-nix": "pyproject-nix_2",
         "treefmt-nix": "treefmt-nix_2",
-        "uv2nix": "uv2nix_2"
+        "uv2nix": [
+          "uv2nix"
+        ]
       },
       "locked": {
         "lastModified": 1781159720,
@@ -1070,11 +1074,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1785286765,
-        "narHash": "sha256-c5zINxvdSeu5CQnGsYIj3JXwN299IEML9zGViN55ONk=",
+        "lastModified": 1796459731,
+        "narHash": "sha256-EWyvxDMLNt8SQyeJzYMigaByIxlTO4pm3m7GYtGTJP0=",
         "owner": "quentinmit",
         "repo": "py-profinet",
-        "rev": "c1438beb982e59717ce08da9a72537266ec0352c",
+        "rev": "96b745e83c588f1f2b1a94d153fa6da80f48c02a",
         "type": "github"
       },
       "original": {
@@ -1184,6 +1188,27 @@
         "type": "github"
       }
     },
+    "pyproject-nix_3": {
+      "inputs": {
+        "nixpkgs": [
+          "uv2nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793240426,
+        "narHash": "sha256-NPWgb6H4arnWyTKvYIys5U0xqd5QY74Z+lyTJA+7XGY=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "bf7d4b1d6de61db02fd4e748395634f03006e5de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "Jovian-NixOS": "Jovian-NixOS",
@@ -1218,6 +1243,7 @@
         "rust-overlay": "rust-overlay",
         "sops-nix": "sops-nix",
         "unstable": "unstable",
+        "uv2nix": "uv2nix",
         "wrap": "wrap"
       }
     },
@@ -1380,13 +1406,9 @@
     "uv2nix": {
       "inputs": {
         "nixpkgs": [
-          "authentik",
           "nixpkgs"
         ],
-        "pyproject-nix": [
-          "authentik",
-          "pyproject-nix"
-        ]
+        "pyproject-nix": "pyproject-nix_3"
       },
       "locked": {
         "lastModified": 1793272761,
@@ -1394,31 +1416,6 @@
         "owner": "pyproject-nix",
         "repo": "uv2nix",
         "rev": "c361746c7d630d98b972378290547c8d35542a7a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pyproject-nix",
-        "repo": "uv2nix",
-        "type": "github"
-      }
-    },
-    "uv2nix_2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixos-inventree",
-          "nixpkgs"
-        ],
-        "pyproject-nix": [
-          "nixos-inventree",
-          "pyproject-nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1761527626,
-        "narHash": "sha256-neDfvbpFlzUQfH9C+hVRUX0/RXUbJBidw4pFcdMYhZA=",
-        "owner": "pyproject-nix",
-        "repo": "uv2nix",
-        "rev": "46a8e8bbb2d9e34b686329ac16e4a8861394f03a",
         "type": "github"
       },
       "original": {
