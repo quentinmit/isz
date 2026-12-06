@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index b05c264b..0f65c059 100644
+index b05c264b..2533574a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -1681,6 +1681,17 @@ dependencies = [
@@ -47,6 +47,22 @@ index b05c264b..0f65c059 100644
  [[package]]
  name = "opentelemetry-semantic-conventions"
  version = "0.33.1"
+@@ -3588,6 +3612,7 @@ dependencies = [
+  "aws-lc-rs",
+  "log",
+  "once_cell",
++ "ring",
+  "rustls-pki-types",
+  "rustls-webpki",
+  "subtle",
+@@ -4519,6 +4544,7 @@ dependencies = [
+  "hyper-util",
+  "percent-encoding",
+  "pin-project",
++ "rustls-native-certs",
+  "socket2",
+  "sync_wrapper",
+  "tokio",
 diff --git a/Cargo.toml b/Cargo.toml
 index 0fb31700..34df4ac9 100644
 --- a/Cargo.toml
@@ -59,14 +75,40 @@ index 0fb31700..34df4ac9 100644
  opentelemetry-semantic-conventions = "0.33.0"
  opentelemetry_sdk = "0.33.0"
  parking_lot = "0.13.0"
+diff --git a/nixos-modules/otel.nix b/nixos-modules/otel.nix
+index ee7435ba..71277e01 100644
+--- a/nixos-modules/otel.nix
++++ b/nixos-modules/otel.nix
+@@ -35,7 +35,7 @@
+                 "http/json"
+               ]
+             );
+-            default = null;
++            default = "grpc";
+           };
+ 
+           headers = lib.mkOption {
+@@ -47,8 +47,8 @@
+ 
+           serviceName = lib.mkOption {
+             description = "Service name reported to the collector (`OTEL_SERVICE_NAME`). Defaults to the binary name (`${binary}`).";
+-            type = lib.types.nullOr lib.types.singleLineStr;
+-            default = null;
++            type = lib.types.singleLineStr;
++            default = binary;
+           };
+ 
+           extraEnv = lib.mkOption {
 diff --git a/subprojects/crates/tracing/Cargo.toml b/subprojects/crates/tracing/Cargo.toml
-index 07f7cf03..5e919840 100644
+index 07f7cf03..6ea71a44 100644
 --- a/subprojects/crates/tracing/Cargo.toml
 +++ b/subprojects/crates/tracing/Cargo.toml
-@@ -22,6 +22,7 @@ tonic = { workspace = true, optional = true }
+@@ -21,7 +21,8 @@ tonic = { workspace = true, optional = true }
+ 
  opentelemetry                      = { workspace = true, optional = true }
  opentelemetry-http                 = { workspace = true, optional = true }
- opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic" ] }
+-opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic" ] }
++opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic", "tls-ring", "tls-roots" ] }
 +opentelemetry-resource-detectors   = { workspace = true, optional = true }
  opentelemetry-semantic-conventions = { workspace = true, optional = true }
  opentelemetry_sdk                  = { workspace = true, features = [ "rt-tokio" ], optional = true }
@@ -80,7 +122,7 @@ index 07f7cf03..5e919840 100644
      "tracing-opentelemetry",
  ]
 diff --git a/subprojects/crates/tracing/src/lib.rs b/subprojects/crates/tracing/src/lib.rs
-index 9d8b26eb..4eb77212 100644
+index 9d8b26eb..e11c52e9 100644
 --- a/subprojects/crates/tracing/src/lib.rs
 +++ b/subprojects/crates/tracing/src/lib.rs
 @@ -3,6 +3,8 @@ use tracing_subscriber::layer::SubscriberExt as _;
@@ -92,7 +134,15 @@ index 9d8b26eb..4eb77212 100644
  
  #[cfg(feature = "tonic")]
  pub mod propagate;
-@@ -33,6 +35,10 @@ fn resource() -> opentelemetry_sdk::Resource {
+@@ -25,7 +27,6 @@ pub enum TracingInitError {
+ #[cfg(feature = "otel")]
+ fn resource() -> opentelemetry_sdk::Resource {
+     opentelemetry_sdk::Resource::builder()
+-        .with_service_name(env!("CARGO_PKG_NAME"))
+         .with_schema_url(
+             [opentelemetry::KeyValue::new(
+                 opentelemetry_semantic_conventions::attribute::SERVICE_VERSION,
+@@ -33,6 +34,10 @@ fn resource() -> opentelemetry_sdk::Resource {
              )],
              opentelemetry_semantic_conventions::SCHEMA_URL,
          )
@@ -103,7 +153,7 @@ index 9d8b26eb..4eb77212 100644
          .build()
  }
  
-@@ -62,9 +68,7 @@ impl Drop for TracingGuard {
+@@ -62,9 +67,7 @@ impl Drop for TracingGuard {
  #[cfg(feature = "otel")]
  fn init_tracer_provider()
  -> Result<opentelemetry_sdk::trace::SdkTracerProvider, opentelemetry_otlp::ExporterBuildError> {

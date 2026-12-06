@@ -22,7 +22,7 @@
       </hydra_notify>
       evaluator_max_memory_size = 12288
     '';
-    # evaluatorSettings.evaluator_max_memory_size = 8192;
+    evaluatorSettings.evaluator_max_memory_size = 12288;
     queueRunner.grpc.address = "[::]";
     ws.enable = true;
     ws.bind.unixSocket = "/run/hydra-ws.sock";
@@ -36,7 +36,7 @@
         patches = [
           ../nix/pkgs/hydra/otel.patch
         ];
-        cargoHash = "sha256-wEIYY+VKdNh1GOHix/YS6rsKDpPmQ8oRkcbO1eIwh+k=";
+        cargoHash = "sha256-cC3FQRRSHcV8BQ1LI7k6USuxE7ATyuDqNE9UQ+A+g5A=";
       in {
         patches = (old.patches or []) ++ patches;
         cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
@@ -54,6 +54,7 @@
       enable = true;
       endpoint = "https://greptimedb.isz.wtf/v1/otlp";
       protocol = "http/protobuf";
+      serviceName = "hydra-queue-runner";
     };
   };
   sops.secrets."hydra/queue-runner/greptime_basic_auth" = {};
