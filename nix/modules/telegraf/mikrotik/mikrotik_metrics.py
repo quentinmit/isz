@@ -933,6 +933,29 @@ TAGS = {
             "build-time": to_str,
         },
     ),
+    "/system/package": Resource(
+        tag_props={
+            "name",
+        },
+        field_types={
+            "version": to_str,
+            "build-time": to_str,
+            "size": to_int,
+            "available": to_bool,
+            "disabled": to_bool,
+        },
+    ),
+    "/system/package/update": Resource(
+        field_types={
+            "channel": to_str,
+            "mode": to_str,
+            "check-certificate": to_str,
+            "ip-version": to_str,
+            "installed-version": to_str,
+            "latest-version": to_str,
+            "status": to_str,
+        },
+    ),
     "/interface/bridge": Resource(
         tag_props={
             "comment",
@@ -1037,7 +1060,7 @@ async def main():
                         help='password')
     parser.add_argument('--plaintext-login', action='store_true', default=False)
     parser.add_argument('--verbose', action='store_true')
-    parser.add_argument('--resource-type', '-r', metavar='PATH', default=None)
+    parser.add_argument('--resource-type', '-r', metavar='PATH', action='append', default=[])
 
     args = parser.parse_args()
 
@@ -1054,10 +1077,7 @@ async def main():
     tags = TAGS
 
     if t := args.resource_type:
-        if t in tags:
-            tags = {t: tags[t]}
-        else:
-            tags = {t: Resource()}
+        tags = {t: tags.get(t, Resource()) for t in args.resource_type}
 
     resources = {}
 
