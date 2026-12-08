@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   sslCertDir = config.security.acme.certs."mail.comclub.org".directory;
-  isVM = config.virtualisation ? qemu;
+  isVM = config.virtualisation ? qemu.diskInterface;
 in {
   sops.secrets."postfix/smtp_sasl_password_maps" = {};
   sops.secrets."postfix/user_aliases" = {};
