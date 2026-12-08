@@ -67,7 +67,7 @@
     chemacs2nix.inputs.pre-commit-hooks.follows = "";
     nixos-meshtastic.url = "github:quentinmit/nixos-meshtastic/source-build";
     nixos-meshtastic.inputs.nixpkgs.follows = "nixpkgs";
-    nixos-avf.url = "github:nix-community/nixos-avf";
+    nixos-avf.url = "github:quentinmit/nixos-avf";
     nixos-avf.inputs.nixpkgs.follows = "nixpkgs";
     affinity-nix.url = "github:mrshmllow/affinity-nix";
     affinity-nix.inputs.flake-parts.follows = "flake-parts";

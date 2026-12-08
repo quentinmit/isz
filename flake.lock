@@ -748,15 +748,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1769132082,
-        "narHash": "sha256-cJVUBVP3qmRO2HGHqj18ChjOSztyo7eqElQJMRpWXw8=",
-        "owner": "nix-community",
+        "lastModified": 1796634644,
+        "narHash": "sha256-WVJM1mZOsJsaB88ts9mtwgGcnc/h7nmiLdx6HDMqxGQ=",
+        "owner": "quentinmit",
         "repo": "nixos-avf",
-        "rev": "d0a62c3f64b45a39570fde31a3a490b214bf19ee",
+        "rev": "cf3b4bc23a0dc33e83c5444a67351ca7ff20c45b",
         "type": "github"
       },
       "original": {
-        "owner": "nix-community",
+        "owner": "quentinmit",
         "repo": "nixos-avf",
         "type": "github"
       }
