@@ -73,8 +73,6 @@
 
     kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
 
-    zfs.package = pkgs.zfs_patched;
-
     zfs.forceImportRoot = false;
 
     loader.grub.enable = false;

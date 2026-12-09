@@ -19,16 +19,6 @@ in {
   #     });
   #   };
   # });
-  vector = prev.vector.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [
-      ./vector/loki-raw-labels.patch
-    ];
-    checkFlags = let checkFlags = lib.optionals final.stdenv.hostPlatform.isAarch64 [
-      "--skip=topology::test::reload::topology_reload_reuses_removed_enrichment_table_source_key"
-    ];
-    in assert (lib.intersectLists (old.checkFlags or []) checkFlags == []);
-        (old.checkFlags or []) ++ checkFlags;
-  });
   bitmagnet = prev.bitmagnet.overrideAttrs (old: {
     patches = (old.patches or []) ++ [
       ./bitmagnet/tmdb-no-xxx.patch
@@ -84,15 +74,5 @@ in {
         hash = "sha256-DqjOtnyk6Zv9XHCLeuxD1wcLfvjGwGFvUWS0alXcchs=";
       })
     ];
-  });
-  atuin = prev.atuin.overrideAttrs (old: {
-    # https://github.com/atuinsh/atuin/issues/4673
-    checkFlags = let
-      flags = [
-        "--skip=a_huge_message_reads_back"
-      ];
-    in assert ((lib.intersectLists old.checkFlags flags) == []);
-      old.checkFlags
-      ++ lib.optionals (final.stdenv.hostPlatform.isLinux && final.stdenv.hostPlatform.isAarch64) flags;
   });
 }

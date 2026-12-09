@@ -224,16 +224,6 @@ in {
       };
     }
   );
-  zfs_patched = final.callPackage ./zfs_patched {
-    configFile = "user";
-  };
-  kernelPackagesExtensions = prev.kernelPackagesExtensions ++ [(kernel-final: kernel-prev: {
-    zfs_patched = kernel-final.callPackage ./zfs_patched {
-      configFile = "kernel";
-      pkgs = final;
-      inherit (kernel-final) kernel;
-    };
-  })];
   nixosTests = prev.nixosTests // {
     zfs = prev.nixosTests.zfs // {
       patched = prev.nixosTests.zfs.unstable.extendNixOS {
