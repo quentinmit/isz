@@ -56,6 +56,8 @@
     '';
   };
 
+  systemd.services."container@globaltalk".reloadIfChanged = true;
+
   containers.globaltalk = {
     autoStart = true;
     restartIfChanged = false;
