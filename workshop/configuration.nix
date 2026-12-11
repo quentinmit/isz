@@ -57,6 +57,8 @@
   services.fstrim.enable = true;
   services.smartd.enable = true;
 
+  hardware.rasdaemon.enable = true;
+
   isz.syncoid = {
     enable = true;
     targets.mnemosyne = {

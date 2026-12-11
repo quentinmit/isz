@@ -82,6 +82,8 @@
     useSops = true;
   };
 
+  hardware.rasdaemon.enable = true;
+
   isz.telegraf = {
     enable = true;
     smart.enable = false;

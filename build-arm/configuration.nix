@@ -126,6 +126,8 @@
     macAddress = "C0:74:2B:FB:9A:4D";
   };
 
+  hardware.rasdaemon.enable = true;
+
   isz.telegraf = {
     enable = true;
   };
