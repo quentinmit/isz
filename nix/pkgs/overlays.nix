@@ -33,7 +33,7 @@ in {
       pyqtgraph = python-prev.pyqtgraph.overridePythonAttrs (old: {
         # Work around https://github.com/NixOS/nixpkgs/issues/599862
         doCheck =
-          assert python-prev.pyqtgraph.drvPath == "/nix/store/bjs500rxzgrx1w1b029ld7xqn89fxq43-python3.14-pyqtgraph-0.14.0.drv";
+          assert python-prev.pyqtgraph.drvPath == "/nix/store/67gz3dlvgm4i55gf9f6z7573a83a8gaz-python3.14-pyqtgraph-0.14.0.drv";
           false;
       });
     })
