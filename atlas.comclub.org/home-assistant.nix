@@ -166,8 +166,11 @@ in {
           "@hass" = {
             proxyPass = "http://homeassistant";
             proxyWebsockets = true;
-            extraConfig = ''
+            extraConfig = assert lib.versionOlder config.services.home-assistant.package.version "2026.12.2"; ''
               proxy_buffering off;
+              allow 172.30.96.0/23;
+              allow 192.168.0.0/16;
+              deny all;
             '';
           };
           "/zwave/" = {
