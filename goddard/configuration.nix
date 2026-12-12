@@ -307,6 +307,8 @@
 
   nix.settings = {
     trusted-users = [ "root" "quentin" ];
+    use-cgroups = true;
+    extra-experimental-features = [ "cgroups" ];
   };
   sops.secrets."nix/secret-key" = {};
   nix.settings.secret-key-files = [
