@@ -956,6 +956,22 @@ TAGS = {
             "status": to_str,
         },
     ),
+    "/system/routerboard": Resource(
+        # https://manual.mikrotik.com/docs/cli-reference/system/routerboard/
+        tag_props={
+            "board-name",
+            "model",
+            "revision",
+            "serial-number",
+            "firmware-type",
+        },
+        field_types={
+            "minimum-firmware": to_str,
+            "current-firmware": to_str,
+            "upgrade-firmware": to_str,
+            "routerboard": to_bool,
+        },
+    ),
     "/interface/bridge": Resource(
         tag_props={
             "comment",
