@@ -212,6 +212,10 @@ FIELDS = {
     # TODO: snmp.b
     # TODO: acl.b
     "sys.b": {
+        "pdsc": {
+            "name": "mikrotik-discovery-protocol",
+            "type": "bool",
+        },
         # prio Bridge Priority (hex)
         # cost Port Cost Mode [short, long]
         # rpr.rmac Root Bridge
@@ -220,6 +224,10 @@ FIELDS = {
         # id Identity
         # alla allm Allow From
         # allp Allow From Ports
+        "allp": {
+            "name": "allow-from",
+            "type": "bool",
+        },
         # avln Allow From VLAN
         # wdt Watchdog
         # ivl Independent VLAN Lookup
@@ -231,6 +239,8 @@ FIELDS = {
         # brd Board Name
         # volt Voltage
         # temp Temperature
+        # ver Version
+        # upt Uptime
     },
 }
 
@@ -352,7 +362,20 @@ async def main():
                     .tag("agent_host", args.server) \
                     .tag("hostname", data["sys.b"]["id"].decode('utf-8'))
             print(
-                point("swos").field("voltage", data["sys.b"]["volt"]/10).field("temperature", float(data["sys.b"]["temp"])).to_line_protocol()
+                point("swos")
+                .field("board-name", data["sys.b"]["brd"].decode('utf-8'))
+                .field("serial-number", data["sys.b"]["sid"].decode('utf-8'))
+                .field("voltage", data["sys.b"]["volt"]/10)
+                .field("temperature", float(data["sys.b"]["temp"]))
+                .field("installed-version", data["sys.b"]["ver"].decode('utf-8'))
+                .field("installed-build", data["sys.b"]["bld"])
+                .field("uptime-ms", data["sys.b"]["upt"]*10)
+                .field("mac-address", data["sys.b"]["mac"].hex(":", 1).upper())
+                .field("bridge-id-priority", data["sys.b"]["prio"])
+                .field("bridge-id-mac-address", data["sys.b"]["mac"].hex(":", 1).upper())
+                .field("root-bridge-id-priority", data["sys.b"]["rpr"])
+                .field("root-bridge-id-mac-address", data["sys.b"]["rmac"].hex(":", 1).upper())
+                .to_line_protocol()
             )
             for tags, fields in interfaces:
                 p = point("swos-interfaces")
