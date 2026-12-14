@@ -239,4 +239,7 @@ in {
       };
     };
   };
+  home-assistant-cli = prev.home-assistant-cli.override {
+    python3 = assert lib.versionOlder prev.home-assistant-cli.version "1.0.1"; final.python313;
+  };
 }
