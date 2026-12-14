@@ -48,6 +48,7 @@ in stdenv.mkDerivation (finalAttrs: {
   makeFlags = [
     "CONNECT_TYPE=FULLSPEC"
     "CROSS_COMPILE=${stdenv.cc.targetPrefix}"
+    "EXTRA_FLAGS=-Wno-error"
   ];
 
   preInstall = ''
