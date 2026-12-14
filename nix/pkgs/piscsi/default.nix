@@ -4,11 +4,10 @@
 , libpcap
 , protobuf
 , fetchFromGitHub
-, python3Packages
 , callPackage
 }: let
   pname = "piscsi";
-  version = "25.12.01";
+  version = "26.08.01";
 in stdenv.mkDerivation (finalAttrs: {
   inherit pname version;
 
@@ -16,21 +15,13 @@ in stdenv.mkDerivation (finalAttrs: {
     owner = "PiSCSI";
     repo = pname;
     rev = "v${version}";
-    hash = "sha256-Qa7Jw9ov6UepFF21y5GbGqsoucTy5o8S1N8Bx3ogYYQ=";
+    hash = "sha256-fHDX22bDjQ+RqRIEXpjFFcYulecEhK5ss+sqmvMNYok=";
   };
   sourceRoot = "source/cpp";
 
-  patches = [
-    ./0001-trusted-default-folder.patch
-  ];
-  patchFlags = "-p2";
-
   postPatch = ''
     substituteInPlace Makefile \
-      --replace-fail "-lprotobuf" '$(shell $(PKG_CONFIG) --libs protobuf)'
-    substituteInPlace ../os_integration/piscsi.service \
-      --replace-fail /usr/local $out
-    substituteInPlace Makefile \
+      --replace-fail "-lprotobuf" '$(shell $(PKG_CONFIG) --libs protobuf)' \
       --replace-fail "-iquote ." "-iquote $PWD"
   '';
 
@@ -46,7 +37,6 @@ in stdenv.mkDerivation (finalAttrs: {
   ];
 
   makeFlags = [
-    "CONNECT_TYPE=FULLSPEC"
     "CROSS_COMPILE=${stdenv.cc.targetPrefix}"
     "EXTRA_FLAGS=-Wno-error"
   ];
@@ -67,6 +57,9 @@ in stdenv.mkDerivation (finalAttrs: {
   passthru = let
     piscsi = finalAttrs.finalPackage;
   in {
+    ctrlboard = callPackage ./ctrlboard.nix {
+      inherit piscsi;
+    };
     oled = callPackage ./oled.nix {
       inherit piscsi;
     };

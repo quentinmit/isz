@@ -1,96 +1,85 @@
-{
-  piscsi,
-  drivers,
-  python3Packages,
+{ lib
+, buildGoModule
+, piscsi
+, drivers
+, protobuf
+, protoc-gen-go
+, makeWrapper
+, cdrkit
+, dosfstools
+, hfdisk
+, hfsutils
+, libarchive
+, libraspberrypi
+, mandoc
+, systemd
+, unar
+, util-linux
 }:
-python3Packages.buildPythonApplication {
+buildGoModule {
   pname = "piscsi-web";
   inherit (piscsi) src version;
-  sourceRoot = "source/python/web";
+  sourceRoot = "source/go";
 
-  # Upstream doesn't ship a proper pyproject.toml.
-  pyproject = true;
+  vendorHash = "sha256-EUnP8kkAsG67LcvK6zl/gVOMTXY4m7QWcGXW5fFq4sA=";
 
-  patches = [
-    ./0002-web-paths.patch
+  nativeBuildInputs = [
+    protobuf
+    protoc-gen-go
+    makeWrapper
   ];
-  patchFlags = "-p3";
-  postPatch = ''
-    cat >>pyproject.toml <<EOF
 
-    [project]
-    name = "piscsi-web"
-    version = "${piscsi.version}"
-    dependencies = [
-      "Babel",
-      "bjoern",
-      "blinker",
-      "charset-normalizer",
-      "click",
-      "Flask",
-      "flask-babel",
-      "idna",
-      "itsdangerous",
-      "Jinja2",
-      "MarkupSafe",
-      "piscsi-common",
-      "protobuf",
-      "python-pam",
-      "pytz",
-      "requests",
-      "ua-parser",
-      "vcgencmd",
-      "Werkzeug",
-    ]
-    [tool.setuptools]
-    script-files = ["piscsi-web"]
-    EOF
+  subPackages = [
+    "piscsi-web/cmd/piscsi-web"
+  ];
 
-    cat >MANIFEST.in <<EOF
-    graft src
-    EOF
+  tags = [
+    "nomsgpack"
+  ];
 
-    cat >piscsi-web <<EOF
-    #!/usr/bin/env python3
-    import runpy
-    import web
-    __file__ = web.__file__
-    runpy.run_module('web', run_name='__main__')
-    EOF
+  ldflags = [
+    "-s"
+    "-w"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultBaseDir=/var/lib/piscsi/images"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultSharedDir=/var/lib/piscsi/shared_files"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultConfigDir=/var/lib/piscsi/config"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultDataDir=${placeholder "out"}/share/piscsi-web"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultDrivePropertiesFile=${placeholder "out"}/share/piscsi-web/drive_properties.json"
+    "-X github.com/piscsi/piscsi/go/piscsi-web/internal/config.defaultSessionKeyFile=/var/lib/piscsi-web/session.key"
+  ];
 
-    mkdir src/data
-    mv genisoimage_hfs_resource_fork_map.txt src/data/
-    mv src/drive_properties.json src/data/
-
-    substituteInPlace src/web.py \
-      --replace-fail "__PISCSI__" "${piscsi.outPath}" \
-      --replace-fail "__MAC_HARD_DISK_DRIVERS__" "${drivers}"
+  preBuild = ''
+    substituteInPlace piscsi-web/internal/server/manpage.go \
+      --replace-fail '"/usr/local/man/man1",' '"${piscsi}/share/man/man1", "${placeholder "out"}/share/man/man1", "/usr/local/man/man1",' \
+      --replace-fail '"/usr/local/man/man8",' '"${piscsi}/share/man/man8", "/usr/local/man/man8",'
+    substituteInPlace piscsi-web/internal/server/handlers.go \
+      --replace-fail 's.runSystemCommand("disktype", fullPath)' 's.runSystemCommand("partx", "--show", "-v", "--output-all", fullPath)'
+    protoc \
+      --proto_path=.. \
+      --go_out=. \
+      --go_opt=paths=source_relative \
+      --go_opt=Mproto/piscsi_interface.proto=github.com/piscsi/piscsi/go/proto \
+      ../proto/piscsi_interface.proto
   '';
 
-  build-system = with python3Packages; [
-    setuptools
-  ];
-
-  propagatedBuildInputs = with python3Packages; [
-    babel
-    bjoern
-    blinker
-    charset-normalizer
-    click
-    flask
-    flask-babel
-    idna
-    itsdangerous
-    jinja2
-    markupsafe
-    piscsi-common
-    protobuf
-    python-pam
-    pytz
-    requests
-    ua-parser
-    vcgencmd
-  ];
+  postInstall = ''
+    install -Dm644 piscsi-web/drive_properties.json "$out/share/piscsi-web/drive_properties.json"
+    ln -s ${drivers} "$out/share/piscsi-web/mac-hard-disk-drivers"
+    install -Dm644 ../doc/piscsi-web.1 "$out/share/man/man1/piscsi-web.1"
+    wrapProgram "$out/bin/piscsi-web" \
+      --prefix PATH : ${lib.makeBinPath [
+        cdrkit
+        dosfstools
+        hfdisk
+        hfsutils
+        libarchive
+        libraspberrypi
+        mandoc
+        systemd
+        unar
+        util-linux
+      ]}
+  '';
 
   meta.mainProgram = "piscsi-web";
 }

@@ -1,57 +1,42 @@
-{
-  piscsi,
-  python3Packages,
+{ lib
+, buildGoModule
+, piscsi
+, protobuf
+, protoc-gen-go
 }:
-python3Packages.buildPythonApplication {
+buildGoModule {
   pname = "piscsi-oled";
   inherit (piscsi) src version;
-  sourceRoot = "source/python/oled";
+  sourceRoot = "source/go";
 
-  # Upstream doesn't ship a proper pyproject.toml.
-  pyproject = true;
-  postPatch = ''
-    cat >>pyproject.toml <<EOF
+  vendorHash = "sha256-EUnP8kkAsG67LcvK6zl/gVOMTXY4m7QWcGXW5fFq4sA=";
 
-    [project]
-    name = "piscsi-oled"
-    version = "${piscsi.version}"
-    dependencies = [
-      "Adafruit-Blinka",
-      "adafruit-circuitpython-busdevice",
-      "adafruit-circuitpython-framebuf",
-      "adafruit-circuitpython-requests",
-      "adafruit-circuitpython-ssd1306",
-      "adafruit-circuitpython-typing",
-      "Adafruit-PlatformDetect",
-      "Adafruit-PureIO",
-      "Pillow",
-      "protobuf",
-      "pyftdi",
-      "pyserial",
-      "pyusb",
-      "typing_extensions",
-      "Unidecode",
-    ]
-    [tool.setuptools]
-    script-files = ["src/piscsi_oled_monitor.py"]
-    EOF
+  nativeBuildInputs = [
+    protobuf
+    protoc-gen-go
+  ];
 
-    sed -i '1i#!/usr/bin/env python3' src/piscsi_oled_monitor.py
+  subPackages = [
+    "cmd/piscsi-oled"
+  ];
+
+  ldflags = [
+    "-s"
+    "-w"
+  ];
+
+  preBuild = ''
+    protoc \
+      --proto_path=.. \
+      --go_out=. \
+      --go_opt=paths=source_relative \
+      --go_opt=Mproto/piscsi_interface.proto=github.com/piscsi/piscsi/go/proto \
+      ../proto/piscsi_interface.proto
   '';
 
-  build-system = with python3Packages; [
-    setuptools
-  ];
+  postInstall = ''
+    install -Dm644 ../doc/piscsi-oled.1 "$out/share/man/man1/piscsi-oled.1"
+  '';
 
-  propagatedBuildInputs = with python3Packages; [
-    pillow
-    protobuf
-    pyftdi
-    pyserial
-    pyusb
-    typing-extensions
-    unidecode
-  ];
-
-  meta.mainProgram = "piscsi_oled_monitor.py";
+  meta.mainProgram = "piscsi-oled";
 }
