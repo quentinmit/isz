@@ -62,7 +62,7 @@ in python3Packages.buildPythonApplication {
     poetry-core
   ];
 
-  format = "pyproject";
+  pyproject = true;
 
   dontCheckRuntimeDeps = true;
 

@@ -15,7 +15,7 @@ buildPythonPackage rec {
     hash = "sha256-Dv48o+LI16CT3dOWNWwATeSxl7skO6rdQnFGi2QHytE=";
   };
 
-  format = "pyproject";
+  pyproject = true;
 
   #prePatch = ''
   #  substituteInPlace pyproject.toml \

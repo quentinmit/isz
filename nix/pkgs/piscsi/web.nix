@@ -9,7 +9,7 @@ python3Packages.buildPythonApplication {
   sourceRoot = "source/python/web";
 
   # Upstream doesn't ship a proper pyproject.toml.
-  format = "pyproject";
+  pyproject = true;
 
   patches = [
     ./0002-web-paths.patch

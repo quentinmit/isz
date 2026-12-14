@@ -5,7 +5,7 @@ with python3Packages;
 buildPythonApplication rec {
   pname = "dns-update";
   version = "0.0.1";
-  format = "pyproject";
+  pyproject = true;
 
   propagatedBuildInputs = [
     RouterOS-api

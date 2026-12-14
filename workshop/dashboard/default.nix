@@ -20,7 +20,7 @@ let
 in buildPythonApplication rec {
   pname = "dashboard";
   version = "0.0.1";
-  format = "pyproject";
+  pyproject = true;
 
   build-system = [
     setuptools

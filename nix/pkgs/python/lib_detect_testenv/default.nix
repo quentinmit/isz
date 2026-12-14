@@ -15,7 +15,7 @@ in buildPythonPackage {
     hash = "sha256-llJ7MRRyfnDoD2ccIEoiWuaqrxF5g/j6T1blQrI2jUM=";
   };
 
-  format = "pyproject";
+  pyproject = true;
 
   build-system = [
     setuptools

@@ -13,7 +13,7 @@ in python3.pkgs.buildPythonApplication {
     hash = "sha256-MDGVIaAPasrUmHkorSvLew5Z9qn4cJgc1XBCZNZE250=";
   };
 
-  format = "pyproject";
+  pyproject = true;
 
   build-system = with python3.pkgs; [
     poetry-core

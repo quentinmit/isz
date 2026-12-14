@@ -18,7 +18,7 @@ buildPythonApplication rec {
     substituteInPlace src/wd_fw_update/main.py --replace '"nvme"' '"${nvme-cli}/bin/nvme"'
   '';
 
-  format = "pyproject";
+  pyproject = true;
 
   nativeBuildInputs = [ setuptools setuptools-scm ];
 

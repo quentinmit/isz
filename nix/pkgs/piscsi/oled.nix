@@ -8,7 +8,7 @@ python3Packages.buildPythonApplication {
   sourceRoot = "source/python/oled";
 
   # Upstream doesn't ship a proper pyproject.toml.
-  format = "pyproject";
+  pyproject = true;
   postPatch = ''
     cat >>pyproject.toml <<EOF
 

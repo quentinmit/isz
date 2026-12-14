@@ -5,7 +5,7 @@ with python3Packages;
 buildPythonApplication rec {
   pname = "cec";
   version = "0.0.1";
-  format = "pyproject";
+  pyproject = true;
 
   propagatedBuildInputs = [
     paho-mqtt

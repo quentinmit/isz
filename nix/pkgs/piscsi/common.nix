@@ -24,7 +24,7 @@ buildPythonPackage {
   sourceRoot = "source/python/common";
 
   # Upstream doesn't ship a proper pyproject.toml.
-  format = "pyproject";
+  pyproject = true;
   patches = [
     ./0003-common-paths.patch
   ];

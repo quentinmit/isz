@@ -16,7 +16,7 @@ in buildPythonPackage {
     hash = "sha256-Fkxv9hRfUZ/GCWNySiPo+xB0EyK4k0oP6nLS4loRkyg=";
   };
 
-  format = "pyproject";
+  pyproject = true;
 
   build-system = [
     poetry-core
