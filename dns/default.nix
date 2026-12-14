@@ -8,7 +8,7 @@ buildPythonApplication rec {
   pyproject = true;
 
   propagatedBuildInputs = [
-    RouterOS-api
+    routeros-api
     toml
     dnspython
     frozendict
