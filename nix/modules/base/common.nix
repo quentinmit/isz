@@ -12,11 +12,17 @@
 
     nix.package = lib.mkDefault pkgs.nixVersions.latest;
 
+    assertions = [
+      {
+        assertion = config.nix.settings.auto-optimise-store -> (lib.versionAtLeast config.nix.package.version "2.33.0");
+        message = ''
+          auto-optimize-store is broken before Nix 2.33.0 (NixOS/nix#7273)
+        '';
+      }
+    ];
+
     nix.settings = {
       extra-experimental-features = [ "nix-command" "flakes" ];
-      # Nix on macOS has a race condition when this is turned on.
-      # https://github.com/NixOS/nix/issues/7273
-      auto-optimise-store = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) true;
       # Preserve source for gcroots to make rebuilding faster.
       keep-outputs = true;
       trusted-public-keys = [
