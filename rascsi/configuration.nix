@@ -18,7 +18,9 @@
   virtualisation.vmVariant = {
     virtualisation.qemu.package = pkgs.pkgsNativeGnu64.qemu;
     virtualisation.graphics = false;
-  };
+    users.users.root.hashedPassword = "";
+    boot.initrd.systemd.emergencyAccess = true;
+   };
 
   networking.hostName = "rascsi";
   networking.domain = "appletalk.isz.wtf";
