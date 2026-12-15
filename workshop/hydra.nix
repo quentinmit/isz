@@ -76,7 +76,14 @@
     hydra-notify.url = "http://localhost:9199/metrics";
     hydra-queue-runner.url = "http://localhost:9198/metrics";
   };
+
   nix.settings.trusted-users = ["hydra" "hydra-evaluator" "hydra-queue-runner"];
+
+  sops.secrets."nix/secret-key" = {};
+  nix.settings.secret-key-files = [
+    config.sops.secrets."nix/secret-key".path
+  ];
+
   services.nginx = {
     upstreams.hydra.servers."localhost:${toString config.services.hydra.port}" = {};
     upstreams.hydra-ws.servers."unix:${config.services.hydra.ws.bind.unixSocket}" = {};
