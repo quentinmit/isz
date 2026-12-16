@@ -31,6 +31,7 @@
 
   users.users.quentin = {
     description = "Quentin Smith";
+    openssh.authorizedKeys.keys = config.users.users.root.openssh.authorizedKeys.keys;
   };
   home-manager.users.quentin = lib.mkMerge [
     {
