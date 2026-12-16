@@ -28,6 +28,7 @@
       trusted-public-keys = [
         "build-arm.isz.wtf-0:GNjLPEmW9L2kiFNDGmNPqqtxSh+v/HYHlyLqkrvf+Vk="
         "goddard.isz.wtf-0:DrWdaSAZghCxQ1eKxrVOu6iRrM2S8fs12baKmL9Hkps="
+        "workshop.isz.wtf-0:S2FgFXq36VlNDboJcm1Kf2jcEvGCZW7ZdrA/YtQJLNQ="
       ];
     };
 
