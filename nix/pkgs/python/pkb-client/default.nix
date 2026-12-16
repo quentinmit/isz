@@ -18,6 +18,10 @@ in buildPythonApplication {
     hash = "sha256-d52yzpg3Uq0GY+dzkN1aDdtf3gTuXHiNnRApI8qt0ys=";
   };
 
+  patches = [
+    ./dns-record-type.patch
+  ];
+
   pyproject = true;
 
   build-system = [

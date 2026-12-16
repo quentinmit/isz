@@ -1,0 +1,43 @@
+diff --git a/pkb_client/cli/cli.py b/pkb_client/cli/cli.py
+index 4bf53cd..3fd06ea 100644
+--- a/pkb_client/cli/cli.py
++++ b/pkb_client/cli/cli.py
+@@ -59,6 +59,7 @@ def main():
+     parser_dns_create.add_argument(
+         "record_type",
+         help="The type of the new DNS record.",
++        type=DNSRecordType.from_string,
+         choices=list(DNSRecordType),
+     )
+     parser_dns_create.add_argument("content", help="The content of the new DNS record.")
+@@ -89,6 +90,7 @@ def main():
+     parser_dns_edit.add_argument(
+         "record_type",
+         help="The new type of the DNS record.",
++        type=DNSRecordType.from_string,
+         choices=list(DNSRecordType),
+     )
+     parser_dns_edit.add_argument("content", help="The new content of the DNS record.")
+diff --git a/pkb_client/client/dns.py b/pkb_client/client/dns.py
+index d6805e4..59f4d54 100644
+--- a/pkb_client/client/dns.py
++++ b/pkb_client/client/dns.py
+@@ -21,6 +21,18 @@ class DNSRecordType(str, Enum):
+     def __str__(self):
+         return self.value
+ 
++    @classmethod
++    def from_string(cls, a: str) -> "DNSRecordType":
++        """
++        Convert a string to a DNSRecordType enum member.
++
++        :param a: String representation of the restore mode.
++        :return: Corresponding DNSRecordType enum member.
++        :raises KeyError: If the string does not match any enum member.
++        """
++
++        return cls[a]
++
+ 
+ DNS_RECORDS_WITH_PRIORITY = {DNSRecordType.MX, DNSRecordType.SRV}
+ 
