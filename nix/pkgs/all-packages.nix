@@ -213,4 +213,5 @@ final: prev:
   greptimedb = final.callPackage ./greptimedb {};
   greptimedb-mcp-server = final.python3.pkgs.callPackage ./python/greptimedb-mcp-server {};
   rdc-proxy = final.python3.pkgs.callPackage ./python/rdc-proxy {};
+  martypc = final.callPackage ./martypc {};
 }
