@@ -251,6 +251,7 @@ in {
       ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         _86box-with-roms
         (if pkgs.stdenv.hostPlatform.isx86_64 then libguestfs-with-appliance else libguestfs)
+        martypc
         pcem
         rpcemu
         wineWow64Packages.full
