@@ -52,7 +52,7 @@ in {
         # TODO: Configure authentication and allow external access
         extraConfig = ''
           proxy_buffering off;
-          allow 172.30.96.0/23;
+          allow 172.30.96.0/22;
           deny all;
           client_max_body_size 100M;
         '';

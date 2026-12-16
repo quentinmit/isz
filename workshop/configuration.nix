@@ -35,6 +35,7 @@
       ./greptimedb.nix
       ./spoolman.nix
       ./hydra.nix
+      ./binary-cache.nix
       inputs.nixos-hardware.nixosModules.common-cpu-amd
       inputs.nixos-hardware.nixosModules.common-cpu-amd-pstate
     ];
@@ -303,9 +304,6 @@
     station.id = 115731;
     station.tokenPath = config.sops.secrets.weatherflow2mqtt_station_token.path;
   };
-
-  services.nix-serve.enable = true;
-  services.nix-serve.package = pkgs.nix-serve-ng;
 
   services.bsproxy = {
     enable = true;

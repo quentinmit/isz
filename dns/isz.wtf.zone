@@ -27,6 +27,7 @@ arr              CNAME heartofgold
 greptimedb       CNAME workshop.mgmt
 spoolman         CNAME workshop.mgmt
 hydra            CNAME workshop.mgmt
+nix-cache        CNAME workshop.mgmt
 
 mnemosyne        CNAME quentin.zfs.rent.
 
