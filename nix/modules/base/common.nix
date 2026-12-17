@@ -25,6 +25,7 @@
       extra-experimental-features = [ "nix-command" "flakes" ];
       # Preserve source for gcroots to make rebuilding faster.
       keep-outputs = true;
+      auto-optimise-store = true;
       trusted-public-keys = [
         "build-arm.isz.wtf-0:GNjLPEmW9L2kiFNDGmNPqqtxSh+v/HYHlyLqkrvf+Vk="
         "goddard.isz.wtf-0:DrWdaSAZghCxQ1eKxrVOu6iRrM2S8fs12baKmL9Hkps="
