@@ -8,12 +8,12 @@
 }:
 let
   owner = "greghesp";
-  version = "2.2.22";
+  version = "3.0.1";
   src = fetchFromGitHub {
     inherit owner;
     repo = "ha-bambulab";
     tag = "v${version}";
-    hash = "sha256-JRJ+tfllDuMrtz+5VQL2l5nkhJQXRoNvsvFnrReSZHE=";
+    hash = "sha256-A5nQd60CQbJJTzmWtxOKsdiooC9+U7m0FOYFhFK54ZM=";
   };
 in buildHomeAssistantComponent {
   inherit owner version;
