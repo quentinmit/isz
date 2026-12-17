@@ -202,6 +202,7 @@ in {
             "sensor.tempest_st_00122016_zambretti_text"
             "sensor.tempest_st_00122016_current_conditions"
             "sensor.tv_power_strip_last_seen"
+            "sensor.workshop_bench_power_strip_last_seen"
             "sensor.heat_last_seen"
             "sensor.workshop_lights_uptime"
           ];
@@ -215,6 +216,7 @@ in {
             "sensor.tempest_st_00122016_zambretti_text"
             "sensor.tempest_st_00122016_current_conditions"
             "sensor.tv_power_strip_last_seen"
+            "sensor.workshop_bench_power_strip_last_seen"
             "sensor.heat_last_seen"
             "sensor.workshop_lights_uptime"
             # Rapid updates too frequently.
