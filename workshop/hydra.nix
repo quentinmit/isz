@@ -36,7 +36,7 @@
         patches = [
           ../nix/pkgs/hydra/otel.patch
         ];
-        cargoHash = "sha256-ybzhBo/zfqtUvU/Dxci4LoX1MGf2awjpV6VoX/sx2lc=";
+        cargoHash = "sha256-adSw8fU9+n7+ZbgOyR2ayNiE9LNBtLRWn8LXqXP3blY=";
       in {
         patches = (old.patches or []) ++ patches;
         cargoDeps = pkgs.rustPlatform.fetchCargoVendor {

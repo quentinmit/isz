@@ -1,8 +1,27 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index b05c264b..2533574a 100644
+index b05c264b..3a485605 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -1681,6 +1681,17 @@ dependencies = [
+@@ -668,6 +668,18 @@ version = "3.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "031ad3d167622974ed636505ae4556267ed4aa2aea0464122fa6bc9698a32825"
+ 
++[[package]]
++name = "const-hex"
++version = "1.20.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dec64a10a1f3012c9950a1759c99e09444a61087441a9b1ced0039c21365f859"
++dependencies = [
++ "cfg-if",
++ "cpufeatures",
++ "proptest",
++ "serde_core",
++]
++
+ [[package]]
+ name = "const-oid"
+ version = "0.10.2"
+@@ -1681,6 +1693,17 @@ dependencies = [
   "digest 0.11.3",
  ]
  
@@ -20,7 +39,7 @@ index b05c264b..2533574a 100644
  [[package]]
  name = "http"
  version = "1.5.0"
-@@ -1961,6 +1972,7 @@ dependencies = [
+@@ -1961,6 +1984,7 @@ dependencies = [
   "opentelemetry",
   "opentelemetry-http",
   "opentelemetry-otlp",
@@ -28,7 +47,25 @@ index b05c264b..2533574a 100644
   "opentelemetry-semantic-conventions",
   "opentelemetry_sdk",
   "thiserror",
-@@ -2883,6 +2895,18 @@ dependencies = [
+@@ -2864,6 +2888,7 @@ dependencies = [
+  "opentelemetry_sdk",
+  "prost",
+  "reqwest",
++ "serde_json",
+  "thiserror",
+  "tokio",
+  "tonic",
+@@ -2876,13 +2901,28 @@ version = "0.33.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d576f5dddc3299341bcd85a04be17b2564844c0c9563214f02d85f2524d1afae"
+ dependencies = [
++ "base64 0.22.1",
++ "const-hex",
+  "opentelemetry",
+  "opentelemetry_sdk",
+  "prost",
++ "serde",
+  "tonic",
   "tonic-prost",
  ]
  
@@ -47,15 +84,46 @@ index b05c264b..2533574a 100644
  [[package]]
  name = "opentelemetry-semantic-conventions"
  version = "0.33.1"
-@@ -3588,6 +3612,7 @@ dependencies = [
-  "aws-lc-rs",
-  "log",
-  "once_cell",
-+ "ring",
-  "rustls-pki-types",
-  "rustls-webpki",
-  "subtle",
-@@ -4519,6 +4544,7 @@ dependencies = [
+@@ -3136,6 +3176,22 @@ dependencies = [
+  "thiserror",
+ ]
+ 
++[[package]]
++name = "proptest"
++version = "1.12.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b8530004ccb15eae51c7e40009fbe317f341f804db54dc033eec1c50be28cfa0"
++dependencies = [
++ "bitflags",
++ "chacha20",
++ "core_detect",
++ "num-traits",
++ "rand 0.10.3",
++ "rand_xorshift",
++ "regex-syntax",
++ "unarray",
++]
++
+ [[package]]
+ name = "prost"
+ version = "0.14.6"
+@@ -3392,6 +3448,15 @@ dependencies = [
+  "rand_core 0.10.1",
+ ]
+ 
++[[package]]
++name = "rand_xorshift"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "60aa6af80be32871323012e02e6e65f8a7cc7890931ae421d217ad8fe0df2ccf"
++dependencies = [
++ "rand_core 0.10.1",
++]
++
+ [[package]]
+ name = "redox_syscall"
+ version = "0.5.18"
+@@ -4519,6 +4584,7 @@ dependencies = [
   "hyper-util",
   "percent-encoding",
   "pin-project",
@@ -63,6 +131,19 @@ index b05c264b..2533574a 100644
   "socket2",
   "sync_wrapper",
   "tokio",
+@@ -4791,6 +4857,12 @@ version = "1.20.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
++[[package]]
++name = "unarray"
++version = "0.1.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "eaea85b334db583fe3274d12b4cd1880032beab409c0d774be044d4480ab9a94"
++
+ [[package]]
+ name = "unicase"
+ version = "2.9.0"
 diff --git a/Cargo.toml b/Cargo.toml
 index 0fb31700..34df4ac9 100644
 --- a/Cargo.toml
@@ -100,20 +181,35 @@ index ee7435ba..71277e01 100644
  
            extraEnv = lib.mkOption {
 diff --git a/subprojects/crates/tracing/Cargo.toml b/subprojects/crates/tracing/Cargo.toml
-index 07f7cf03..6ea71a44 100644
+index 07f7cf03..e3c05aa5 100644
 --- a/subprojects/crates/tracing/Cargo.toml
 +++ b/subprojects/crates/tracing/Cargo.toml
-@@ -21,7 +21,8 @@ tonic = { workspace = true, optional = true }
+@@ -19,12 +19,19 @@ tracing-subscriber      = { workspace = true, features = [ "registry", "env-filt
+ http  = { workspace = true, optional = true }
+ tonic = { workspace = true, optional = true }
  
- opentelemetry                      = { workspace = true, optional = true }
- opentelemetry-http                 = { workspace = true, optional = true }
+-opentelemetry                      = { workspace = true, optional = true }
+-opentelemetry-http                 = { workspace = true, optional = true }
 -opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic" ] }
-+opentelemetry-otlp                 = { workspace = true, optional = true, features = [ "grpc-tonic", "tls-ring", "tls-roots" ] }
-+opentelemetry-resource-detectors   = { workspace = true, optional = true }
++opentelemetry = { workspace = true, optional = true }
++opentelemetry-http = { workspace = true, optional = true }
++opentelemetry-otlp = { workspace = true, optional = true, features = [
++    "grpc-tonic",
++    "http-proto",
++    "http-json",
++    "tls-aws-lc",
++    "tls-roots",
++] }
++opentelemetry-resource-detectors = { workspace = true, optional = true }
  opentelemetry-semantic-conventions = { workspace = true, optional = true }
- opentelemetry_sdk                  = { workspace = true, features = [ "rt-tokio" ], optional = true }
- tracing-opentelemetry              = { workspace = true, optional = true }
-@@ -32,6 +33,7 @@ otel = [
+-opentelemetry_sdk                  = { workspace = true, features = [ "rt-tokio" ], optional = true }
+-tracing-opentelemetry              = { workspace = true, optional = true }
++opentelemetry_sdk = { workspace = true, features = [ "rt-tokio" ], optional = true }
++tracing-opentelemetry = { workspace = true, optional = true }
+ 
+ [features]
+ otel = [
+@@ -32,6 +39,7 @@ otel = [
      "opentelemetry_sdk",
      "opentelemetry-otlp",
      "opentelemetry-http",
@@ -164,3 +260,80 @@ index 9d8b26eb..e11c52e9 100644
  
      Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
          .with_resource(resource())
+diff --git a/subprojects/hydra-builder/src/state.rs b/subprojects/hydra-builder/src/state.rs
+index eaa6a368..574fa1bd 100644
+--- a/subprojects/hydra-builder/src/state.rs
++++ b/subprojects/hydra-builder/src/state.rs
+@@ -433,6 +433,24 @@ impl State {
+                 line.push(b'\n');
+                 let _ = log_tx.send(line.into());
+             };
++
++            // N.B. `tracing` does not provide a way to enter/exit spans without
++            // setting thread-local context. Because this function is async,
++            // there is no thread-local context to be set. Therefore, we must
++            // store a bare `Span` object and cannot hold onto `EnteredSpan`
++            // objects across an `await` boundary. To "exit" a span, we need to
++            // enter it again so the end time of the span can be updated. The
++            // recorded busy/idle timings for the span will be incorrect. This
++            // would not be necessary if we directy use the opentelemetry_api
++            // crate here, because it provides separate interfaces for entering
++            // spans and setting context.
++            struct ActivityData {
++                span: tracing::span::Span,
++                phase_span: Option<tracing::span::Span>,
++            }
++            let mut activity_map: std::collections::HashMap<u64, ActivityData> = Default::default();
++            let base_span = tracing::span::Span::current();
++
+             while let Some(msg) = result_log.as_mut().next().await {
+                 use harmonia_protocol::log::{Field, LogMessage, ResultType};
+                 match msg {
+@@ -451,6 +469,47 @@ impl State {
+                             }
+                         }
+                     }
++                    LogMessage::Result(r)
++                        if matches!(
++                            r.result_type,
++                            ResultType::SetPhase
++                        ) =>
++                    {
++                        if let Some(ad) = activity_map.get_mut(&r.id) {
++                            let name = r.fields.get(0).and_then(|v| match v {
++                                Field::String(v) => Some(String::from_utf8_lossy(v).into_owned()),
++                                _ => None,
++                            }).unwrap_or("unknown phase".to_owned());
++                            let phase_span = tracing::span!(target: "nix-daemon", parent: ad.span.id(), tracing::Level::INFO, "build phase", otel.name = name);
++                            // Trigger the start of the span.
++                            let _ = phase_span.enter();
++                            // Trigger the previous span to update the end time.
++                            ad.phase_span.as_ref().map(|s| { let _ = s.enter(); });
++                            // If there's a previous phase span, it will be dropped here.
++                            ad.phase_span = Some(phase_span);
++                        }
++                    }
++                    LogMessage::StartActivity(r) => {
++                        let name = String::from_utf8_lossy(&r.text).into_owned();
++                        let parent_span = activity_map.get(&r.parent).and_then(|s| s.span.id()).or_else(|| base_span.id());
++                        let fields: Vec<_> = r.fields.iter().map(|v| match v {
++                            Field::Int(v) => format!("{v}"),
++                            Field::String(v) => format!("{v:?}"),
++                        }).collect();
++                        // TODO: tracing doesn't support array-valued fields.
++                        let fields_str = format!("{fields:?}");
++                        let child_span = tracing::span!(target: "nix-daemon", parent: parent_span, tracing::Level::INFO, "activity start", otel.name = name, "nix.activity.type" = ?r.activity_type, "nix.fields" = fields_str);
++                        // Trigger the start of the span.
++                        let _ = child_span.enter();
++                        activity_map.insert(r.id, ActivityData{span: child_span, phase_span: None});
++                    }
++                    LogMessage::StopActivity(r) => {
++                        // End any existing spans.
++                        activity_map.remove(&r.id).map(|ad| {
++                            let _ = ad.span.enter();
++                            ad.phase_span.map(|s| { let _ = s.enter(); });
++                        });
++                    }
+                     _ => {}
+                 }
+             }
