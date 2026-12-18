@@ -8,5 +8,5 @@ buildGoModule rec {
 
   src = builtins.path { path = ./.; name = "workshop-go"; };
 
-  vendorHash = "sha256-TRY+Ri1kdUlbzPplZ5CMA2Bu7mZKepiuUJhtLnPUrgw=";
+  vendorHash = "sha256-epCjjVORAsQykEv7eFcuoUOyZjynu5n6t/9cTMC8MU8=";
 }
