@@ -199,16 +199,6 @@ in {
         --replace-fail noinst_PROGRAMS bin_PROGRAMS
     '';
   });
-  # https://github.com/NixOS/nixpkgs/issues/500713
-  glances = prev.glances.overrideAttrs (old: lib.optionalAttrs final.stdenv.hostPlatform.isAarch64 {
-    disabledTests = old.disabledTests ++ [
-      "test_phys_core_returns_int"
-    ];
-    disabledTestPaths = old.disabledTestPaths ++ [
-      "tests/test_browser_restful.py"
-      "tests/test_restful.py"
-    ];
-  });
   xpra = prev.xpra.overrideAttrs (old: {
     postPatch = old.postPatch or "" + ''
       substituteInPlace xpra/server/subsystem/pulseaudio.py \
