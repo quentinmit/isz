@@ -261,10 +261,10 @@ index 9d8b26eb..e11c52e9 100644
      Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
          .with_resource(resource())
 diff --git a/subprojects/hydra-builder/src/state.rs b/subprojects/hydra-builder/src/state.rs
-index eaa6a368..574fa1bd 100644
+index eaa6a368..d3e46e03 100644
 --- a/subprojects/hydra-builder/src/state.rs
 +++ b/subprojects/hydra-builder/src/state.rs
-@@ -433,6 +433,24 @@ impl State {
+@@ -433,8 +433,27 @@ impl State {
                  line.push(b'\n');
                  let _ = log_tx.send(line.into());
              };
@@ -288,8 +288,11 @@ index eaa6a368..574fa1bd 100644
 +
              while let Some(msg) = result_log.as_mut().next().await {
                  use harmonia_protocol::log::{Field, LogMessage, ResultType};
++                tracing::debug!(name: "LogMessage", message = ?msg);
                  match msg {
-@@ -451,6 +469,47 @@ impl State {
+                     LogMessage::Message(m) => {
+                         send_line(&m.text);
+@@ -451,6 +470,47 @@ impl State {
                              }
                          }
                      }
