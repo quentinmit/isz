@@ -30,12 +30,6 @@ in {
           setuptools
         ];
       });
-      pyqtgraph = python-prev.pyqtgraph.overridePythonAttrs (old: {
-        # Work around https://github.com/NixOS/nixpkgs/issues/599862
-        doCheck =
-          assert python-prev.pyqtgraph.drvPath == "/nix/store/67gz3dlvgm4i55gf9f6z7573a83a8gaz-python3.14-pyqtgraph-0.14.0.drv";
-          false;
-      });
     })
   ];
   telnet = final.runCommand "telnet" {} ''
@@ -238,8 +232,5 @@ in {
         };
       };
     };
-  };
-  home-assistant-cli = prev.home-assistant-cli.override {
-    python3 = assert lib.versionOlder prev.home-assistant-cli.version "1.0.1"; final.python313;
   };
 }
