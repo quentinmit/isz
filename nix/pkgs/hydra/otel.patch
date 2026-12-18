@@ -261,7 +261,7 @@ index 9d8b26eb..e11c52e9 100644
      Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
          .with_resource(resource())
 diff --git a/subprojects/hydra-builder/src/state.rs b/subprojects/hydra-builder/src/state.rs
-index eaa6a368..d3e46e03 100644
+index eaa6a368..95255ad4 100644
 --- a/subprojects/hydra-builder/src/state.rs
 +++ b/subprojects/hydra-builder/src/state.rs
 @@ -433,8 +433,27 @@ impl State {
@@ -276,8 +276,8 @@ index eaa6a368..d3e46e03 100644
 +            // objects across an `await` boundary. To "exit" a span, we need to
 +            // enter it again so the end time of the span can be updated. The
 +            // recorded busy/idle timings for the span will be incorrect. This
-+            // would not be necessary if we directy use the opentelemetry_api
-+            // crate here, because it provides separate interfaces for entering
++            // would not be necessary if we directly use the opentelemetry_api
++            // crate here, because it provides separate interfaces for starting
 +            // spans and setting context.
 +            struct ActivityData {
 +                span: tracing::span::Span,
@@ -292,7 +292,7 @@ index eaa6a368..d3e46e03 100644
                  match msg {
                      LogMessage::Message(m) => {
                          send_line(&m.text);
-@@ -451,6 +470,47 @@ impl State {
+@@ -451,9 +470,55 @@ impl State {
                              }
                          }
                      }
@@ -317,7 +317,7 @@ index eaa6a368..d3e46e03 100644
 +                        }
 +                    }
 +                    LogMessage::StartActivity(r) => {
-+                        let name = String::from_utf8_lossy(&r.text).into_owned();
++                        let name = Some(String::from_utf8_lossy(&r.text).into_owned()).filter(|v| v.len() > 0).unwrap_or_else(|| format!("{:?}", r.activity_type));
 +                        let parent_span = activity_map.get(&r.parent).and_then(|s| s.span.id()).or_else(|| base_span.id());
 +                        let fields: Vec<_> = r.fields.iter().map(|v| match v {
 +                            Field::Int(v) => format!("{v}"),
@@ -340,3 +340,11 @@ index eaa6a368..d3e46e03 100644
                      _ => {}
                  }
              }
++            // End any dangling spans.
++            activity_map.into_iter().for_each(|(_, ad)| {
++                let _ = ad.span.enter();
++                ad.phase_span.map(|s| { let _ = s.enter(); });
++            });
+             drop(log_tx);
+             result_log.await.wrap_err("build_derivation failed")?
+         };
