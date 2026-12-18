@@ -8,5 +8,5 @@ buildGoModule rec {
 
   src = builtins.path { path = ./.; name = "bedroom-go"; };
 
-  vendorHash = "sha256-fSb/Dxy1fYNIJ854VD/sb4tKOHE5r73FrbQNFHUAG0M=";
+  vendorHash = "sha256-mtJSxsj2PrUAYA92RaFBUOMxyqmrpGqgaZMJsiXBQoM=";
 }
