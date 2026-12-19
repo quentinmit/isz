@@ -223,4 +223,14 @@ in {
       };
     };
   };
+  hydra-builder = prev.hydra-builder.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [
+      ./hydra/otel.patch
+    ];
+  });
+  hydra-queue-runner = prev.hydra-queue-runner.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [
+      ./hydra/otel.patch
+    ];
+  });
 }

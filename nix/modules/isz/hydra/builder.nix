@@ -10,27 +10,6 @@ in {
     };
   };
   config = lib.mkIf cfg.enable {
-    services.hydra-builder.package =
-      (pkgs.hydra-builder.override { withOtel = true; })
-      .overrideAttrs (old: let
-        patches = [
-          ../../../pkgs/hydra/otel.patch
-        ];
-        cargoHash = "sha256-adSw8fU9+n7+ZbgOyR2ayNiE9LNBtLRWn8LXqXP3blY=";
-      in {
-        patches = (old.patches or []) ++ patches;
-        cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-          inherit (old)
-            pname
-            version
-            src
-          ;
-          patches = (old.cargoDeps.patches or []) ++ patches;
-          hash = cargoHash;
-        };
-        inherit cargoHash;
-      });
-
     sops.secrets."hydra-builder/token" = {
       owner = "hydra-builder";
       key = "hydra/tokens/${config.networking.hostName}";
