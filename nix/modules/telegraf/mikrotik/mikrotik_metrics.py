@@ -1007,6 +1007,22 @@ TAGS = {
             },
         ),
     ),
+    "/interface/bridge/host": Resource(
+        tag_props={
+            "bridge",
+            "mac-address",
+            "interface",
+            "vid",
+        },
+        field_types={
+            "invalid": to_bool,
+            "dynamic": to_bool,
+            "local": to_bool,
+            "external": to_bool,
+            "disabled": to_bool,
+            "on-interface": to_str,
+        },
+    ),
     "/interface/bridge/port": Resource(
         tag_props={
             "bridge",

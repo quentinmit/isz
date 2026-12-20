@@ -208,6 +208,7 @@ FIELDS = {
     },
     # TODO: vlan.b
     # TODO: host.b
+    "!dhost.b": {},
     # TODO: !igmp.b
     # TODO: snmp.b
     # TODO: acl.b
@@ -270,6 +271,8 @@ def parse_js(text: str) -> object:
         raise
 
 def merge_64bit(stats: dict) -> dict:
+    if not isinstance(stats, dict):
+        return stats
     keys = set(stats.keys())
     keys_high = set(k+'h' for k in keys) & keys
     for k in keys_high:
@@ -329,7 +332,10 @@ async def main():
                 tasks.add(get(k))
             data = dict(await gather_with_concurrency(1, *tasks))
 
-            interface_tags = [{} for i in range(6)]
+            # TODO: Support other SwOS models.
+            interface_tags = [{
+                "if-default-name": f"Port{i+1}" if i < 5 else "SFP"
+            } for i in range(6)]
             interface_fields = [{} for i in range(6)]
             for section, fields in FIELDS.items():
                 section_data = data[section]
@@ -349,7 +355,7 @@ async def main():
                 # Hack alert!
                 if i['auto-negotiation']:
                     i['advertised-speed'] = 1000
-            return data, zip(interface_tags, interface_fields)
+            return data, list(zip(interface_tags, interface_fields))
 
         for line in sys.stdin:
             t = time.time_ns()
@@ -381,6 +387,13 @@ async def main():
                 p = point("swos-interfaces")
                 p.tags(tags)
                 p.fields(fields)
+                print(p.to_line_protocol())
+            for host in data["!dhost.b"]:
+                p = point("swos-hosts")
+                p.tag("mac-address", host["adr"].hex(":", 1).upper())
+                p.tag("vid", host["vid"])
+                for n in {"if-name", "if-default-name"}:
+                    p.field(n, interfaces[host["prt"]][0][n])
                 print(p.to_line_protocol())
 
 
