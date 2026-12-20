@@ -1,5 +1,6 @@
 { lib, ... }:
-{
+# Temporarily disabled because too many fetches will crash the modem's web server.
+lib.optionalAttrs false {
   services.vector.settings = {
     sources.http_client_hitron = {
       type = "http_client";
