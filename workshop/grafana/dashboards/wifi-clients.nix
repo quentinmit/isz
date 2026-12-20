@@ -423,6 +423,26 @@
         spec.regex = ''/^(?<text>(?<value>[^ ]+).*)/'';
         spec.includeAll = false;
       };
+      src_ips = {
+        spec.query = {
+          datasource.name = "greptimedb";
+          group = "info8cc-greptimedb-datasource";
+          spec.editorType = "sql";
+          spec.queryType = "table";
+          spec.rawSql = ''
+            SELECT DISTINCT
+              src
+            FROM
+              netflow.netflow_raw
+            WHERE
+                in_src_mac= lower(''${macaddress:sqlstring})
+                AND $__timeFilter(greptime_timestamp)
+          '';
+        };
+        spec.label = "Source IPs";
+        spec.multi = true;
+        spec.includeAll = true;
+      };
     };
     annotations = [{
       spec.enable = true;
@@ -444,40 +464,59 @@
         type = "dashboards";
       }
     ];
-    layout.kind = "GridLayout";
-    layout.spec.items = [
-      { spec = {
-          element.name = "lease-info";
-          x = 0; y = 0; width = 20; height = 3;
-        }; }
-      { spec = {
-          element.name = "wireless-rate";
-          x = 0; y = 3; width = 10; height = 8;
-        }; }
-      { spec = {
-          element.name = "throughput";
-          x = 10; y = 3; width = 10; height = 8;
-        }; }
-      { spec = {
-          element.name = "rssi-at-rate";
-          x = 0; y = 11; width = 10; height = 8;
-        }; }
-      { spec = {
-          element.name = "tx-ccq";
-          x = 10; y = 11; width = 10; height = 8;
-        }; }
-      { spec = {
-          element.name = "outgoing-traffic";
-          x = 0; y = 19; width = 10; height = 8;
-        }; }
-      { spec = {
-          element.name = "logs";
-          x = 0; y = 27; width = 20; height = 8;
-        }; }
-      { spec = {
-          element.name = "stats";
-          x = 20; y = 0; width = 4; height = 36;
-        }; }
+    layout.kind = "TabsLayout";
+    layout.spec.tabs = let
+      wifiTab = {
+        spec.title = "WiFi";
+        spec.layout.kind = "GridLayout";
+        spec.layout.spec.items = [
+          { spec = {
+              element.name = "lease-info";
+              x = 0; y = 0; width = 20; height = 3;
+            }; }
+          { spec = {
+              element.name = "wireless-rate";
+              x = 0; y = 3; width = 10; height = 8;
+            }; }
+          { spec = {
+              element.name = "throughput";
+              x = 10; y = 3; width = 10; height = 8;
+            }; }
+          { spec = {
+              element.name = "rssi-at-rate";
+              x = 0; y = 11; width = 10; height = 8;
+            }; }
+          { spec = {
+              element.name = "tx-ccq";
+              x = 10; y = 11; width = 10; height = 8;
+            }; }
+          { spec = {
+              element.name = "outgoing-traffic";
+              x = 0; y = 19; width = 10; height = 8;
+            }; }
+          { spec = {
+              element.name = "logs";
+              x = 0; y = 27; width = 20; height = 8;
+            }; }
+          { spec = {
+              element.name = "stats";
+              x = 20; y = 0; width = 4; height = 36;
+            }; }
+        ];
+      };
+      connectionsTab = {
+        spec.title = "Connections";
+        spec.layout.kind = "GridLayout";
+        spec.layout.spec.items = [
+          { spec = {
+            element.name = "dns-requests";
+            x = 0; y = 0; width = 24; height = 12;
+          }; }
+        ];
+      };
+    in [
+      wifiTab
+      connectionsTab
     ];
     panels = let
       interval = config.isz.telegraf.interval.mikrotik;
@@ -805,6 +844,68 @@
           spec.query.spec.queryType = "range";
         }];
         spec.vizConfig.spec.options.showTime = true;
+      };
+      dns-requests = {
+        spec.title = "DNS Requests";
+        spec.vizConfig.group = "table";
+        spec.data.spec.queries = [
+          {
+            spec.refId = "queries";
+            spec.hidden = true;
+            spec.query.group = "loki";
+            spec.query.spec.maxLines = 5000;
+            spec.query.spec.expr = ''
+              {source_type="mikrotik", topic="dns"}
+              |~ "^query from "
+              | regexp "query from (?<srcip>.+): #\\d+ (?<query>\\S+) (?<rrtype>\\S+)"
+              | srcip =~ "''${src_ips}"
+            '';
+            spec.query.spec.queryType = "range";
+          }
+          {
+            spec.refId = "responses";
+            spec.hidden = true;
+            spec.query.group = "loki";
+            spec.query.spec.maxLines = 5000;
+            spec.query.spec.expr = ''
+              {source_type="mikrotik", topic="dns"}
+              |~ "^done query"
+              | regexp "done query: #\\d+ (?<query>\\S+) (?<response>\\S+)$"
+              | regexp "done query: #\\d+ (?<status>dns name does not exist|dns name exists, but no appropriate record)$"
+              | label_format status="{{if eq .status \"dns name does not exist\"}}NXDOMAIN{{else if or .query (eq .status \"dns name exists, but no appropriate record\")}}NOERROR{{end}}"
+            '';
+            spec.query.spec.queryType = "range";
+          }
+          {
+            spec.refId = "A";
+            spec.hidden = false;
+            spec.query.group = "__expr__";
+            spec.query.datasource.name = "__expr__";
+            spec.query.spec.type = "sql";
+            spec.query.spec.expression = ''
+              WITH q AS (
+                SELECT
+                  time,
+                  labels->>"$.queryid" AS queryid,
+                  labels->>"$.srcip" AS srcip,
+                  labels->>"$.query" AS query,
+                  labels->>"$.rrtype" AS rrtype
+                FROM
+                  queries
+              )
+              SELECT
+              q.*, coalesce(r.status, ''') AS status, coalesce(r.response, ''') AS response
+              FROM q
+              LEFT JOIN (
+                SELECT
+                  labels->>"$.queryid" AS queryid,
+                  labels->>"$.response" AS response,
+                  labels->>"$.status" AS status
+                FROM responses
+              ) r USING (queryid)
+            '';
+          }
+        ];
       };
     };
   };
