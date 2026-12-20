@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 {
-  config.isz.grafana.dashboardsV2."Experimental/e7207092-4f83-42bc-b84c-c934b22aa909" = { config, ... }: {
+  config.isz.grafana.dashboardsV2."Experimental/systemd" = { config, ... }: {
     options = {
       panels = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {

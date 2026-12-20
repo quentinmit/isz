@@ -1,6 +1,6 @@
 { config, options, pkgs, lib, ... }:
 {
-  config.isz.grafana.dashboardsV2.vQ9bVarMz = {
+  config.isz.grafana.dashboardsV2.wifi-clients = {
     title = "WiFi Clients";
     tags = [ "home" "wifi" ];
     layout.kind = "GridLayout";
@@ -149,7 +149,7 @@
         fields.mac-address = {
           custom.width = 150;
           links = [{
-            url = ''/d/eXssGz84k/wifi-client?orgId=1&var-macaddress=''${__value.text}'';
+            url = ''/d/wifi-client/wifi-client?orgId=1&var-macaddress=''${__value.text}'';
           }];
         };
         fields.comment.custom.width = 294;
@@ -214,7 +214,7 @@
           unit = "bps";
           links = [{
             title = "Show details";
-            url = ''/d/eXssGz84k/wifi-client?orgId=1&var-macaddress=''${__field.labels.mac-address}'';
+            url = ''/d/wifi-client/wifi-client?orgId=1&var-macaddress=''${__field.labels.mac-address}'';
           }];
         };
         greptime.rawSql = ''
@@ -277,7 +277,7 @@
           custom.scaleDistribution.log = 10;
           links = [{
             title = "Show details";
-            url = ''/d/eXssGz84k/wifi-client?orgId=1&var-macaddress=''${__field.labels.mac-address}'';
+            url = ''/d/wifi-client/wifi-client?orgId=1&var-macaddress=''${__field.labels.mac-address}'';
           }];
         };
         fields.rx-bytes.custom.transform = "negative-Y";
@@ -372,7 +372,7 @@
       };
     };
   };
-  config.isz.grafana.dashboardsV2.eXssGz84k = {
+  config.isz.grafana.dashboardsV2.wifi-client = {
     title = "WiFi Client";
     variables = {
       macaddress = {

@@ -1,6 +1,6 @@
 { config, options, pkgs, lib, ... }:
 {
-  config.isz.grafana.dashboardsV2.Pd7zBps4z = {
+  config.isz.grafana.dashboardsV2.munin = {
     title = "Munin";
     variables = {
       host = {

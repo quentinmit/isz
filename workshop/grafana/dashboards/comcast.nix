@@ -21,7 +21,7 @@ let
     };
   };
 in {
-  config.isz.grafana.dashboardsV2.cdr79k0uw16o0b = { config, ... }: {
+  config.isz.grafana.dashboardsV2.comcast = { config, ... }: {
     options = {
       panels = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {

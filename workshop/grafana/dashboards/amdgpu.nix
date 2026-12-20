@@ -4,7 +4,7 @@ let
     fluxValue
   ;
 in {
-  config.isz.grafana.dashboardsV2."Experimental/b1b8a9c9-47ce-4951-9f7c-4571bb38afd7" = _: {
+  config.isz.grafana.dashboardsV2."Experimental/amdgpu" = _: {
     options.panels = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule ({ config, ... }: {
         options.amdgpu.name = lib.mkOption {
