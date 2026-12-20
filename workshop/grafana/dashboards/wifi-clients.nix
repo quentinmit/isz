@@ -512,6 +512,10 @@
             element.name = "dns-requests";
             x = 0; y = 0; width = 24; height = 12;
           }; }
+          { spec = {
+            element.name = "interfaces";
+            x = 0; y = 12; width = 24; height = 12;
+          }; }
         ];
       };
     in [
@@ -905,6 +909,40 @@
               ) r USING (queryid)
             '';
           }
+        ];
+      };
+      interfaces = {
+        spec.title = "Interfaces";
+        spec.vizConfig.group = "table";
+        greptime = [
+          {
+            queryType = "table";
+            database = "mikrotik";
+            table = ":interface:bridge:host";
+            fn = "last1";
+            tags = [
+              "hostname"
+              "interface"
+            ];
+            filter.mac-address = "\${macaddress}";
+          }
+          {
+            queryType = "table";
+            database = "mikrotik";
+            table = "swos-hosts";
+            fn = "last1";
+            tags = [
+              "hostname"
+              {
+                expression = ''"if-name"'';
+                name = "interface";
+              }
+            ];
+            filter.mac-address = "\${macaddress}";
+          }
+        ];
+        spec.data.spec.transformations = [
+          { group = "merge"; }
         ];
       };
     };
