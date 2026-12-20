@@ -381,46 +381,67 @@
           group = "info8cc-greptimedb-datasource";
           spec.editorType = "sql";
           spec.queryType = "table";
+          # N.B. https://github.com/GreptimeTeam/greptimedb/issues/11477
           spec.rawSql = ''
-          WITH leases AS (
-            SELECT
-              "mac-address",
-              LAST_VALUE(comment ORDER BY greptime_timestamp) AS comment
-            FROM
-            mikrotik.":ip:dhcp-server:lease"
-            WHERE
-              $__timeFilter(greptime_timestamp)
-            GROUP BY "mac-address"
-          ), registrations AS (
-            (
-              SELECT DISTINCT
-                "mac-address"
+            WITH leases AS (
+              SELECT
+                "mac-address",
+                LAST_VALUE(comment ORDER BY greptime_timestamp) AS comment,
+                MAX(status != 'waiting') AS active,
               FROM
-                mikrotik.":interface:wireless:registration-table"
+              mikrotik.":ip:dhcp-server:lease"
               WHERE
                 $__timeFilter(greptime_timestamp)
-            ) UNION DISTINCT (
+              GROUP BY "mac-address"
+            ), registrations AS (
+              (
+                SELECT DISTINCT
+                  "mac-address",
+                  TRUE AS active,
+                FROM
+                  mikrotik.":interface:wireless:registration-table"
+                WHERE
+                  $__timeFilter(greptime_timestamp)
+              ) UNION DISTINCT (
+                SELECT DISTINCT
+                  "mac-address",
+                  TRUE AS active,
+                FROM
+                  mikrotik.":interface:wifi:registration-table"
+                WHERE
+                  $__timeFilter(greptime_timestamp)
+              )
+            ), hosts AS (
               SELECT DISTINCT
-                "mac-address"
+                "mac-address",
+                TRUE AS active
               FROM
-                mikrotik.":interface:wifi:registration-table"
+                mikrotik.":interface:bridge:host"
               WHERE
                 $__timeFilter(greptime_timestamp)
             )
-          )
-          SELECT
-            CONCAT(
-             "mac-address",
-             nvl2(comment, CONCAT(' - ', comment), ''')
-            ) AS value
-          FROM
-            registrations r
-            LEFT JOIN leases l USING ("mac-address")
-          ORDER BY comment, "mac-address"
+            SELECT
+              CONCAT(
+              CASE
+                WHEN r.active THEN 'WiFi'
+                WHEN l.active THEN 'DHCP'
+                ELSE 'Ethernet'
+              END,
+              ' ',
+              COALESCE(r."mac-address", l."mac-address", h."mac-address"),
+              nvl2(comment, CONCAT(' - ', comment), ''')
+              ) AS value
+            FROM
+              hosts h
+              FULL OUTER JOIN leases l USING ("mac-address")
+              FULL OUTER JOIN registrations r USING ("mac-address")
+            WHERE
+              r.active OR l.active OR h.active
+            ORDER BY r.active, l.active, comment, r."mac-address", l."mac-address", h."mac-address"
           '';
         };
         spec.label = "MAC address";
-        spec.regex = ''/^(?<text>(?<value>[^ ]+).*)/'';
+        spec.regex = ''/^(?<text>[^ ]+ (?<value>[^ ]+).*)/'';
         spec.includeAll = false;
       };
       src_ips = {

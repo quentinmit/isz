@@ -37,6 +37,7 @@ linkzone         A 192.168.5.1
 ; Internal hosts on VLAN 3096 (172.30.96.0/24)
 
 router           A 172.30.96.1
+                 EUI48 00-01-2E-4D-D8-49
 workshop-pi      A 172.30.96.32
                  EUI48 DC-A6-32-D3-49-0C ; workshop-pi
 bedroom-pi       A 172.30.96.33
@@ -124,6 +125,7 @@ mnemosyne-initrd A 172.30.98.73
 $ORIGIN appletalk.isz.wtf.
 router           A 172.30.98.129
 globaltalk       A 172.30.98.130
+                 EUI48 08-00-07-9C-C5-E6
 workshop         A 172.30.98.131
 rascsi           A 172.30.98.132
                  EUI48 DC-A6-32-75-54-DC
