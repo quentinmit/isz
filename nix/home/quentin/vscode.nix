@@ -12,6 +12,7 @@
       mkhl.direnv
       golang.go
       ms-python.python
+      ms-python.vscode-pylance
       rust-lang.rust-analyzer
       ms-toolsai.jupyter
       ms-vscode.cpptools-extension-pack
