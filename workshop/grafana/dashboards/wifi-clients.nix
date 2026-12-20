@@ -463,6 +463,65 @@
         spec.label = "Source IPs";
         spec.multi = true;
         spec.includeAll = true;
+        spec.hide = "inControlsMenu";
+      };
+      interfaces = {
+        spec.query = {
+          datasource.name = "greptimedb";
+          group = "info8cc-greptimedb-datasource";
+          spec.editorType = "sql";
+          spec.queryType = "table";
+          spec.rawSql = ''
+            WITH network_hosts AS (
+              SELECT DISTINCT
+                split_part(hostname, '.', 1) AS hostname
+              FROM mikrotik.":system:resource"
+              WHERE $__timeFilter(greptime_timestamp)
+              UNION DISTINCT
+              SELECT DISTINCT
+                split_part(hostname, '.', 1) AS hostname
+              FROM mikrotik.swos
+              WHERE $__timeFilter(greptime_timestamp)
+            ), interfaces AS (
+              SELECT DISTINCT
+                hostname,
+                interface,
+                split_part(
+                  split_part(interface, ' ', -1),
+                  '.', 1
+                ) AS interface_hostname
+              FROM mikrotik.":interface:bridge:host"
+              WHERE
+                "mac-address" = ''${macaddress:sqlstring}
+                AND $__timeFilter(greptime_timestamp)
+              UNION DISTINCT
+              SELECT DISTINCT
+                hostname,
+                "if-name" AS interface,
+                split_part(
+                  split_part("if-name", ' ', -1),
+                  '.', 1
+                ) AS interface_hostname
+              FROM mikrotik."swos-hosts"
+              WHERE
+                "mac-address" = ''${macaddress:sqlstring}
+                AND $__timeFilter(greptime_timestamp)
+            )
+            SELECT DISTINCT
+              CONCAT(
+                interfaces.hostname,
+                ' ',
+                interface,
+              )
+            FROM interfaces
+            LEFT JOIN network_hosts ON interfaces.interface_hostname = network_hosts.hostname
+            WHERE network_hosts.hostname IS NULL
+          '';
+        };
+        spec.label = "Interfaces";
+        spec.multi = true;
+        spec.includeAll = true;
+        spec.hide = "inControlsMenu";
       };
     };
     annotations = [{
