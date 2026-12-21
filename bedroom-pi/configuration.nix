@@ -115,9 +115,11 @@
       GROUP = { op = "="; value = "wago-logger"; };
     }
   ];
-  sops.secrets.wago_logger_influx_token = {
-    owner = "wago-logger";
-  };
+  sops.secrets.wago_logger_influx_token = {};
+  sops.templates."wago-logger.env".content = ''
+    INFLUX_TOKEN=${config.sops.placeholder.wago_logger_influx_token}
+  '';
+
   systemd.services.wago-logger = {
     description = "Wago Logger";
     wantedBy = [ "multi-user.target" ];
@@ -131,14 +133,12 @@
       Group = "wago-logger";
       Restart = "always";
       RestartSec = "5s";
+      EnvironmentFile = [ config.sops.templates."wago-logger.env".path ];
+      ExecStart = "${lib.getExe pkgs.wago-logger} -d /dev/ttyWago";
     };
     unitConfig = {
       StartLimitIntervalSec = "0";
     };
-    script = ''
-      export INFLUX_TOKEN="$(cat ${lib.strings.escapeShellArg config.sops.secrets.wago_logger_influx_token.path})"
-      exec ${pkgs.callPackage ./go {}}/bin/wago-logger -d /dev/ttyWago
-    '';
   };
   users.extraUsers.wago-logger = {
     isSystemUser = true;

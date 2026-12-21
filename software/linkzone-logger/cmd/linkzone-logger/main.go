@@ -12,13 +12,13 @@ import (
 
 	influxdb2 "github.com/influxdata/influxdb-client-go/v2"
 	"github.com/influxdata/influxdb-client-go/v2/api"
-	"github.com/quentinmit/isz/workshop/go/linkzone"
+	"github.com/quentinmit/isz/software/linkzone-logger/linkzone"
 )
 
 var (
 	address  = flag.String("addr", "192.168.0.1", "address of the linkzone")
 	interval = flag.Duration("interval", 10*time.Second, "interval for writing")
-	verbose = flag.Bool("verbose", false, "verbose logs")
+	verbose  = flag.Bool("verbose", false, "verbose logs")
 )
 
 func main() {

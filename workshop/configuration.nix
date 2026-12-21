@@ -216,11 +216,13 @@
   systemd.services.influxdb2.serviceConfig.TimeoutStartSec = "120m";
   # Configure services.grafana
   users.users."${config.services.nginx.user}".extraGroups = [ "grafana" ];
+
+  sops.secrets.logger_influx_token = {};
+  sops.templates."logger.env".content = ''
+    INFLUX_TOKEN=${config.sops.placeholder.logger_influx_token}
+  '';
+
   # Configure pwrgate-logger
-  sops.secrets.pwrgate-logger_influx_token = {
-    owner = "pwrgate-logger";
-    key = "logger_influx_token";
-  };
   systemd.services.pwrgate-logger = {
     description = "Pwrgate Logger";
     wants = [ "network-online.target" "influxdb2.service" ];
@@ -236,11 +238,9 @@
       Group = "pwrgate-logger";
       Restart = "always";
       RestartSec = "5s";
+      EnvironmentFile = [ config.sops.templates."logger.env".path ];
+      ExecStart = lib.getExe pkgs.pwrgate-logger;
     };
-    script = ''
-      export INFLUX_TOKEN="$(cat ${lib.strings.escapeShellArg config.sops.secrets.pwrgate-logger_influx_token.path})"
-      exec ${pkgs.callPackage ./go {}}/bin/pwrgate-logger
-    '';
   };
   users.extraUsers.pwrgate-logger = {
     isSystemUser = true;
@@ -249,10 +249,6 @@
   users.extraGroups.pwrgate-logger = {};
 
   # Configure linkzone-logger
-  sops.secrets.linkzone-logger_influx_token = {
-    owner = "linkzone-logger";
-    key = "logger_influx_token";
-  };
   systemd.services.linkzone-logger = {
     description = "Linkzone Logger";
     wantedBy = [ "multi-user.target" ];
@@ -269,11 +265,9 @@
       Group = "linkzone-logger";
       Restart = "always";
       RestartSec = "5s";
+      EnvironmentFile = [config.sops.templates."logger.env".path];
+      ExecStart = "${lib.getExe pkgs.linkzone-logger} -addr=192.168.5.1";
     };
-    script = ''
-      export INFLUX_TOKEN="$(cat ${lib.strings.escapeShellArg config.sops.secrets.linkzone-logger_influx_token.path})"
-      exec ${pkgs.callPackage ./go {}}/bin/linkzone-logger -addr=192.168.5.1
-    '';
   };
   users.extraUsers.linkzone-logger = {
     isSystemUser = true;

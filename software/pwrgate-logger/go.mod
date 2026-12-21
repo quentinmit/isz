@@ -1,10 +1,11 @@
-module github.com/quentinmit/isz
+module github.com/quentinmit/isz/software/pwrgate-logger
 
 go 1.27
 
 require (
 	github.com/goburrow/serial v0.1.0
 	github.com/influxdata/influxdb-client-go/v2 v2.14.0
+	golang.org/x/sync v0.25.0
 )
 
 require (

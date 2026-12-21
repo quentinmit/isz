@@ -4,6 +4,10 @@ final: prev:
   gcn64tools = final.callPackage ./gcn64tools {};
   dashboard = final.callPackage ../../workshop/dashboard {};
   cec = final.callPackage ../../workshop/cec {};
+  cellmapper-export = final.callPackage ../../software/cellmapper-export {};
+  linkzone-logger = final.callPackage ../../software/linkzone-logger {};
+  pwrgate-logger = final.callPackage ../../software/pwrgate-logger {};
+  wago-logger = final.callPackage ../../software/wago-logger {};
   rtlamr-collect = final.callPackage ./rtlamr-collect {};
   speedtest-influxdb = final.callPackage ./speedtest-influxdb {};
   zwave-js-ui-bin = final.callPackage ./zwave-js-ui/bin.nix {};
