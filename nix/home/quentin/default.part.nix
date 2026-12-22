@@ -215,6 +215,7 @@ in {
         upx
         loccount
         golangci-lint
+        gopls
       ];
       home.file.".gdbinit".text = ''
         set history filename ~/.gdb_history
