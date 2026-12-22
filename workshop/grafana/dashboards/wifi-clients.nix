@@ -465,7 +465,7 @@
         spec.includeAll = true;
         spec.hide = "inControlsMenu";
       };
-      interfaces = {
+      interface = {
         spec.query = {
           datasource.name = "greptimedb";
           group = "info8cc-greptimedb-datasource";
@@ -598,9 +598,68 @@
           }; }
         ];
       };
+      interfaceTab = {
+        spec.title = "Interface";
+        spec.layout.kind = "RowsLayout";
+        spec.layout.spec.rows = [
+          {
+            spec.title = "\${interface}";
+            spec.repeat = {
+              mode = "variable";
+              value = "interface";
+            };
+            spec.variables = [
+              {
+                kind = "QueryVariable";
+                spec.name = "hostname";
+                spec.hide = "hideVariable";
+                spec.query = {
+                  group = "info8fcc-greptimedb-datasource";
+                  datasource.name = "greptimedb";
+                  spec.editorType = "sql";
+                  spec.queryType = "table";
+                  spec.rawSql = ''
+                    SELECT split_part(''${interface:sqlstring}, ' ', 1)
+                  '';
+                };
+              }
+              {
+                kind = "QueryVariable";
+                spec.name = "if_name";
+                spec.hide = "hideVariable";
+                spec.query = {
+                  group = "info8fcc-greptimedb-datasource";
+                  datasource.name = "greptimedb";
+                  spec.editorType = "sql";
+                  spec.queryType = "table";
+                  spec.rawSql = ''
+                    SELECT substr(''${interface:sqlstring}, strpos(''${interface:sqlstring}, ' ')+1)
+                  '';
+                };
+              }
+            ];
+            spec.layout.kind = "AutoGridLayout";
+            spec.layout.spec.maxColumnCount = 1;
+            spec.layout.spec.rowHeightMode = "custom";
+            spec.layout.spec.rowHeight = 400;
+            spec.layout.spec.items = [
+              {
+                spec.element.name = "interface-bytes";
+              }
+              {
+                spec.element.name = "interface-packets";
+              }
+              {
+                spec.element.name = "interface-errors";
+              }
+            ];
+          }
+        ];
+      };
     in [
       wifiTab
       connectionsTab
+      interfaceTab
     ];
     panels = let
       interval = config.isz.telegraf.interval.mikrotik;
@@ -1024,6 +1083,88 @@
         spec.data.spec.transformations = [
           { group = "merge"; }
         ];
+      };
+      # TODO: Interface counters from swos-interfaces
+      interface-bytes = {
+        spec.title = "Traffic (Bytes)";
+        spec.data.spec.queryOptions.interval = interval;
+        greptime.database = "mikrotik";
+        greptime.table = ":interface";
+        greptime.tags = [
+        ];
+        greptime.fields = [
+          "rx-byte"
+          "tx-byte"
+          "fp-rx-byte"
+          "fp-tx-byte"
+        ];
+        greptime.filter.hostname = "\${hostname}";
+        greptime.filter.name = "\${if_name}";
+        greptime.fn = "derivative";
+        spec.vizConfig.spec.options.tooltip.mode = "multi";
+        spec.vizConfig.spec.options.legend.displayMode = "table";
+        spec.vizConfig.spec.options.legend.calcs = [
+          "min"
+          "max"
+          "mean"
+          "lastNotNull"
+        ];
+        spec.vizConfig.spec.fieldConfig.defaults.unit = "Bps";
+      };
+      interface-packets = {
+        spec.title = "Traffic (Packets)";
+        spec.data.spec.queryOptions.interval = interval;
+        greptime.database = "mikrotik";
+        greptime.table = ":interface";
+        greptime.tags = [
+          "hostname"
+          "name"
+        ];
+        greptime.fields = [
+          "rx-packet"
+          "tx-packet"
+          "fp-rx-packet"
+          "fp-tx-packet"
+        ];
+        greptime.filter.hostname = "\${hostname}";
+        greptime.filter.name = "\${if_name}";
+        greptime.fn = "derivative";
+        spec.vizConfig.spec.options.tooltip.mode = "multi";
+        spec.vizConfig.spec.options.legend.displayMode = "table";
+        spec.vizConfig.spec.options.legend.calcs = [
+          "min"
+          "max"
+          "mean"
+          "lastNotNull"
+        ];
+        spec.vizConfig.spec.fieldConfig.defaults.unit = "pps";
+      };
+      interface-errors = {
+        spec.title = "Errors";
+        spec.data.spec.queryOptions.interval = interval;
+        greptime.database = "mikrotik";
+        greptime.table = ":interface";
+        greptime.tags = [
+          "hostname"
+          "name"
+        ];
+        greptime.fields = [
+          "rx-error"
+          "tx-error"
+        ];
+        # TODO: Error counters from :interface:ethernet
+        greptime.filter.hostname = "\${hostname}";
+        greptime.filter.name = "\${if_name}";
+        greptime.fn = "derivative";
+        spec.vizConfig.spec.options.tooltip.mode = "multi";
+        spec.vizConfig.spec.options.legend.displayMode = "table";
+        spec.vizConfig.spec.options.legend.calcs = [
+          "min"
+          "max"
+          "mean"
+          "lastNotNull"
+        ];
+        spec.vizConfig.spec.fieldConfig.defaults.unit = "pps";
       };
     };
   };

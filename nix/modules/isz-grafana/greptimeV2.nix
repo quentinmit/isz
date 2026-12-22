@@ -89,29 +89,36 @@ in {
       };
       config = {
         rawSql = let
-          expressions = lib.concatMapStringsSep ", " (x: x.expression);
-          namedExpressions = lib.concatMapStringsSep ", " (x: x.namedExpression);
-          names = lib.concatMapStringsSep ", " (x: sqlIdentifier x.name);
+          commas = lib.concatStringsSep ", ";
+          expressions = lib.map (x: x.expression);
+          namedExpressions = lib.map (x: x.namedExpression);
+          names = lib.map (x: sqlIdentifier x.name);
           filters = ''(${lib.concatStringsSep ") AND (" (["$__timeFilter(greptime_timestamp)"] ++ (lib.mapAttrsToList sqlFilter config.filter))})'';
         in lib.mkDefault (
           if config.fn == "last1" then ''
-            SELECT ${lib.optionalString (config.tags != []) ''DISTINCT ON (${expressions config.tags})''}
+            SELECT ${lib.optionalString (config.tags != []) ''DISTINCT ON (${commas (expressions config.tags)})''}
               greptime_timestamp,
-              ${namedExpressions (config.tags ++ config.fields)}
+              ${commas (namedExpressions (config.tags ++ config.fields))}
             FROM
               ${sqlIdentifier config.database}.${sqlIdentifier config.table}
             WHERE
               ${filters}
-            ORDER BY ${lib.optionalString (config.tags != []) ''${expressions config.tags},''} greptime_timestamp DESC
+            ORDER BY ${commas (expressions config.tags ++ [''greptime_timestamp DESC''])}
           '' else if config.fn == "derivative" then ''
             WITH downsampled AS (
-              SELECT DISTINCT ON (${expressions config.tags}, date_bin(interval '$__interval', greptime_timestamp))
-                greptime_timestamp, ${namedExpressions (config.tags ++ config.fields)}
+              SELECT DISTINCT ON (${commas (expressions config.tags ++ [''date_bin(interval '$__interval', greptime_timestamp)''])})
+                ${commas (["greptime_timestamp"] ++ namedExpressions (config.tags ++ config.fields))}
               FROM
                 ${sqlIdentifier config.database}.${sqlIdentifier config.table}
               WHERE
                 ${filters}
-              ORDER BY ${expressions config.tags}, date_bin(interval '$__interval', greptime_timestamp), greptime_timestamp DESC
+              ORDER BY ${commas (
+                expressions config.tags
+                ++ [
+                  ''date_bin(interval '$__interval', greptime_timestamp)''
+                  ''greptime_timestamp DESC''
+                ]
+              )}
             ),
             binned AS (
               SELECT
@@ -120,11 +127,13 @@ in {
               FROM
                 downsampled
             ),
+            ${lib.optionalString (config.tags != []) ''
             tags AS (
               SELECT DISTINCT
-                ${names config.tags}
+                ${commas (names config.tags)}
               FROM downsampled
             ),
+            ''}
             grid AS (
               SELECT
                 unnest(generate_series(
@@ -136,54 +145,77 @@ in {
             ),
             filled AS (
               SELECT
-                ${lib.concatMapStringsSep ", " (x: "t.${sqlIdentifier x.name}") config.tags},
-                ${lib.concatMapStringsSep ", " (x: "b.${sqlIdentifier x.name}") config.fields},
-                coalesce(greptime_timestamp, _time_bucket) AS greptime_timestamp
+                ${commas (
+                  lib.map (x: "t.${sqlIdentifier x.name}") config.tags
+                  ++ lib.map (x: "b.${sqlIdentifier x.name}") config.fields
+                  ++ [''coalesce(greptime_timestamp, _time_bucket) AS greptime_timestamp'']
+                )}
               FROM grid
-              CROSS JOIN tags t
-              LEFT JOIN binned b USING (${names config.tags}, _time_bucket)
+              ${lib.optionalString (config.tags != []) "CROSS JOIN tags t"}
+              LEFT JOIN binned b USING (${commas (
+                names config.tags ++ ["_time_bucket"]
+              )})
             ),
             deltas AS (
               SELECT
-                ${names config.tags},
-                greptime_timestamp,
-                ${lib.concatMapStringsSep ", " (i: "${sqlIdentifier i} - lag(${sqlIdentifier i}) over (partition by ${names config.tags} order by greptime_timestamp) AS ${sqlIdentifier "delta_${i}"}") (["greptime_timestamp"] ++ (lib.map (i: i.name) config.fields))}
+                ${commas (
+                  names config.tags
+                  ++ ["greptime_timestamp"]
+                  ++ lib.map
+                    (i: "${sqlIdentifier i} - lag(${sqlIdentifier i}) over (${lib.optionalString (config.tags != []) "partition by ${commas (names config.tags)}"} order by greptime_timestamp) AS ${sqlIdentifier "delta_${i}"}")
+                    (["greptime_timestamp"] ++ (lib.map (i: i.name) config.fields))
+                )}
               FROM filled
             )
             SELECT
-              ${names config.tags},
-              greptime_timestamp,
-              ${lib.concatMapStringsSep ", " (i: let
-                di = sqlIdentifier "delta_${i.name}";
-              in "CASE WHEN ${di} < 0 THEN NULL ELSE ${di} / arrow_cast(delta_greptime_timestamp, 'Float64')*1e9 END AS ${sqlIdentifier i.name}") config.fields}
+              ${commas (
+                names config.tags
+                ++ ["greptime_timestamp"]
+                ++ lib.map (i: let
+                  di = sqlIdentifier "delta_${i.name}";
+                  in "CASE WHEN ${di} < 0 THEN NULL ELSE ${di} / arrow_cast(delta_greptime_timestamp, 'Float64')*1e9 END AS ${sqlIdentifier i.name}")
+                  config.fields
+              )}
             FROM
               deltas
           '' else if config.fn == "count" then ''
             WITH data AS (
               SELECT
-                greptime_timestamp AS original_greptime_timestamp,
-                ${names config.tags},
-                count(*) AS count
+                ${commas (
+                  ["greptime_timestamp AS original_greptime_timestamp"]
+                  ++ names config.tags
+                  ++ ["count(*) AS count"]
+                )}
               FROM
                 ${sqlIdentifier config.database}.${sqlIdentifier config.table}
               WHERE
                 ${filters}
-              GROUP BY original_greptime_timestamp, ${names config.tags}
+              GROUP BY ${commas (
+                ["original_greptime_timestamp"]
+                ++ names config.tags
+              )}
             ),
             binned AS (
               SELECT
-                date_bin(interval '$__interval', original_greptime_timestamp) AS greptime_timestamp,
-                ${names config.tags},
-                mean("count") as "count"
+                ${commas (
+                  ["date_bin(interval '$__interval', original_greptime_timestamp) AS greptime_timestamp"]
+                  ++ names config.tags
+                  ++ [''mean("count") as "count"'']
+                )}
               FROM data
-              GROUP BY greptime_timestamp, ${names config.tags}
+              GROUP BY ${commas (
+                ["greptime_timestamp"]
+                ++ names config.tags
+              )}
               ORDER BY greptime_timestamp ASC
             ),
-            tags AS (
-              SELECT DISTINCT
-                ${names config.tags}
-              FROM binned
-            ),
+            ${lib.optionalString (config.tags != []) ''
+              tags AS (
+                SELECT DISTINCT
+                  ${commas (names config.tags)}
+                FROM binned
+              ),
+            ''}
             grid AS (
               SELECT
                 unnest(generate_series(
@@ -195,21 +227,23 @@ in {
             )
             SELECT
               greptime_timestamp,
-              ${names config.tags},
+              ${commas (names config.tags)},
               "count"
             FROM grid
-            CROSS JOIN tags t
-            LEFT JOIN binned b USING (${names config.tags}, greptime_timestamp)
+            ${lib.optionalString (config.tags != []) "CROSS JOIN tags t"}
+            LEFT JOIN binned b USING (${commas (names config.tags ++ ["greptime_timestamp"])})
           '' else ''
             SELECT
-              ${namedExpressions config.tags},
-              greptime_timestamp,
-              ${lib.concatMapStringsSep ", " (x: "${config.fn}(${x.expression}) RANGE '$__interval' FILL NULL AS ${sqlIdentifier x.name}") config.fields},
+              ${commas (
+                namedExpressions config.tags
+                ++ ["greptime_timestamp"]
+                ++ lib.map (x: "${config.fn}(${x.expression}) RANGE '$__interval' FILL NULL AS ${sqlIdentifier x.name}") config.fields
+              )}
             FROM
               ${sqlIdentifier config.database}.${sqlIdentifier config.table}
             WHERE
               ${filters}
-            ALIGN '$__interval' BY (${names config.tags})
+            ALIGN '$__interval' ${lib.optionalString (config.tags != []) "BY (${commas (names config.tags)})"}
             ORDER BY greptime_timestamp ASC
           ''
         );
