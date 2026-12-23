@@ -6,7 +6,7 @@
       alias = "amdgpu";
       restart_delay = "10s";
       data_format = "influx";
-      command = ["${pkgs.amdgpu}/bin/amdgpu"];
+      command = [ (lib.getExe pkgs.iszTelegraf.amdgpu) ];
       environment = [
         #"RUST_LOG=debug"
       ];

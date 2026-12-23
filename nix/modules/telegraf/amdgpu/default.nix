@@ -4,6 +4,7 @@
 , pciutils
 , rustPlatform
 , makeWrapper
+, mkShell
 }:
 
 # Modified from https://hoverbear.org/blog/rust-bindgen-in-nix/
@@ -11,7 +12,7 @@
 let
     cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
 in
-rustPlatform.buildRustPackage {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = cargoToml.package.name;
   inherit (cargoToml.package) version;
 
@@ -32,4 +33,10 @@ rustPlatform.buildRustPackage {
         pciutils
       ]}
   '';
-}
+
+  passthru.devShell = mkShell {
+    inputsFrom = [ finalAttrs ];
+  };
+
+  meta.mainProgram = "amdgpu";
+})

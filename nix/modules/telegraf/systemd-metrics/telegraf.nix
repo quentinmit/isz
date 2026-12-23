@@ -7,7 +7,7 @@
         alias = "systemd_user";
         restart_delay = "10s";
         data_format = "influx";
-        command = [ "${pkgs.systemd-metrics}/bin/systemd-metrics" "--get-all" ];
+        command = [ (lib.getExe pkgs.iszTelegraf.systemd-metrics) "--get-all" ];
         signal = "STDIN";
       }];
     };
