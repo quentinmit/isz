@@ -1178,9 +1178,28 @@
               "rx-error"
               "tx-error"
             ];
-            # TODO: Error counters from :interface:ethernet
             filter.hostname = "\${hostname}";
             filter.name = "\${if_name}";
+            fn = "derivative";
+          }
+          {
+            database = "mikrotik";
+            table = ":interface:ethernet";
+            tags = [];
+            fields = [
+              "rx-error-events"
+              "rx-fcs-error"
+              "rx-align-error"
+              "rx-length-error"
+              "tx-drop"
+              "tx-underrun"
+              "tx-collision"
+              "tx-late-collision"
+              "tx-excessive-collision"
+            ];
+            filter.hostname = "\${hostname}";
+            filter.name = "\${if_name}";
+            filter."link-mode".values = [null];
             fn = "derivative";
           }
           {
@@ -1189,7 +1208,18 @@
             tags = [];
             fields = [
               "rx-total-error"
+              "rx-fcs-error"
+              "rx-align-error"
+              "rx-runt"
+              "rx-fragment"
+              "rx-too-long"
+              "rx-overflow"
               "tx-total-error"
+              "tx-underrun"
+              "tx-too-long"
+              "tx-collision"
+              "tx-late-collision"
+              "tx-excessive-collision"
             ];
             # TODO: Ethernet error counters
             filter.hostname = "\${hostname}";
