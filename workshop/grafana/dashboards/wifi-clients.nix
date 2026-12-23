@@ -1084,23 +1084,37 @@
           { group = "merge"; }
         ];
       };
-      # TODO: Interface counters from swos-interfaces
       interface-bytes = {
         spec.title = "Traffic (Bytes)";
         spec.data.spec.queryOptions.interval = interval;
-        greptime.database = "mikrotik";
-        greptime.table = ":interface";
-        greptime.tags = [
+        greptime = [
+          {
+            database = "mikrotik";
+            table = ":interface";
+            tags = [];
+            fields = [
+              "rx-byte"
+              "tx-byte"
+              "fp-rx-byte"
+              "fp-tx-byte"
+            ];
+            filter.hostname = "\${hostname}";
+            filter.name = "\${if_name}";
+            fn = "derivative";
+          }
+          {
+            database = "mikrotik";
+            table = "swos-interfaces";
+            tags = [];
+            fields = [
+              "rx-bytes"
+              "tx-bytes"
+            ];
+            filter.hostname = "\${hostname}";
+            filter."if-name" = "\${if_name}";
+            fn = "derivative";
+          }
         ];
-        greptime.fields = [
-          "rx-byte"
-          "tx-byte"
-          "fp-rx-byte"
-          "fp-tx-byte"
-        ];
-        greptime.filter.hostname = "\${hostname}";
-        greptime.filter.name = "\${if_name}";
-        greptime.fn = "derivative";
         spec.vizConfig.spec.options.tooltip.mode = "multi";
         spec.vizConfig.spec.options.legend.displayMode = "table";
         spec.vizConfig.spec.options.legend.calcs = [
@@ -1114,21 +1128,34 @@
       interface-packets = {
         spec.title = "Traffic (Packets)";
         spec.data.spec.queryOptions.interval = interval;
-        greptime.database = "mikrotik";
-        greptime.table = ":interface";
-        greptime.tags = [
-          "hostname"
-          "name"
+        greptime = [
+          {
+            database = "mikrotik";
+            table = ":interface";
+            tags = [];
+            fields = [
+              "rx-packet"
+              "tx-packet"
+              "fp-rx-packet"
+              "fp-tx-packet"
+            ];
+            filter.hostname = "\${hostname}";
+            filter.name = "\${if_name}";
+            fn = "derivative";
+          }
+          {
+            database = "mikrotik";
+            table = "swos-interfaces";
+            tags = [];
+            fields = [
+              "rx-packets"
+              "tx-packets"
+            ];
+            filter.hostname = "\${hostname}";
+            filter."if-name" = "\${if_name}";
+            fn = "derivative";
+          }
         ];
-        greptime.fields = [
-          "rx-packet"
-          "tx-packet"
-          "fp-rx-packet"
-          "fp-tx-packet"
-        ];
-        greptime.filter.hostname = "\${hostname}";
-        greptime.filter.name = "\${if_name}";
-        greptime.fn = "derivative";
         spec.vizConfig.spec.options.tooltip.mode = "multi";
         spec.vizConfig.spec.options.legend.displayMode = "table";
         spec.vizConfig.spec.options.legend.calcs = [
@@ -1142,20 +1169,34 @@
       interface-errors = {
         spec.title = "Errors";
         spec.data.spec.queryOptions.interval = interval;
-        greptime.database = "mikrotik";
-        greptime.table = ":interface";
-        greptime.tags = [
-          "hostname"
-          "name"
+        greptime = [
+          {
+            database = "mikrotik";
+            table = ":interface";
+            tags = [];
+            fields = [
+              "rx-error"
+              "tx-error"
+            ];
+            # TODO: Error counters from :interface:ethernet
+            filter.hostname = "\${hostname}";
+            filter.name = "\${if_name}";
+            fn = "derivative";
+          }
+          {
+            database = "mikrotik";
+            table = "swos-interfaces";
+            tags = [];
+            fields = [
+              "rx-total-error"
+              "tx-total-error"
+            ];
+            # TODO: Ethernet error counters
+            filter.hostname = "\${hostname}";
+            filter."if-name" = "\${if_name}";
+            fn = "derivative";
+          }
         ];
-        greptime.fields = [
-          "rx-error"
-          "tx-error"
-        ];
-        # TODO: Error counters from :interface:ethernet
-        greptime.filter.hostname = "\${hostname}";
-        greptime.filter.name = "\${if_name}";
-        greptime.fn = "derivative";
         spec.vizConfig.spec.options.tooltip.mode = "multi";
         spec.vizConfig.spec.options.legend.displayMode = "table";
         spec.vizConfig.spec.options.legend.calcs = [
