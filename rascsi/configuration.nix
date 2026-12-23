@@ -71,7 +71,6 @@
 
   environment.systemPackages = with pkgs; [
     mmc-utils
-    iw
     wpa_supplicant
   ];
 

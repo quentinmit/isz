@@ -147,6 +147,8 @@ let
     vlan
     netcat-openbsd
     ethtool
+    iw
+    wavemon
 
     # Utilities
     util-linux

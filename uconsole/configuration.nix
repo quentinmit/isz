@@ -140,7 +140,6 @@
 
   environment.systemPackages = with pkgs; [
     mmc-utils
-    iw
     byobu
     qmk
     dtc

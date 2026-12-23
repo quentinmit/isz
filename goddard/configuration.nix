@@ -179,9 +179,6 @@
     qmk_hid
     wd-fw-update
 
-    # Networking
-    iw
-
     # Laptop
     powertop
     amdgpu_top
