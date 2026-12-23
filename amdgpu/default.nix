@@ -2,7 +2,7 @@
 { lib
 , rust-bin
 , pciutils
-, makeRustPlatform
+, rustPlatform
 , makeWrapper
 }:
 
@@ -10,11 +10,6 @@
 
 let
     cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
-    rust = rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-    rustPlatform = makeRustPlatform {
-      cargo = rust;
-      rustc = rust;
-    };
 in
 rustPlatform.buildRustPackage {
   pname = cargoToml.package.name;
