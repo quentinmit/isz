@@ -222,6 +222,7 @@
           config.allowUnfree = true;
         };
         legacyPackages = pkgs;
+        devShells.nl80211 = pkgs.iszTelegraf.nl80211.devShell;
         devShells.systemd-metrics = import ./nix/modules/telegraf/systemd-metrics/shell.nix { inherit pkgs; };
         devShells.esphome = pkgs.callPackage ./workshop/esphome/shell.nix { inherit (pkgs.unstable) esphome; };
         devShells.pico-sdk = pkgs.mkShell {
