@@ -1124,6 +1124,10 @@
           "lastNotNull"
         ];
         spec.vizConfig.spec.fieldConfig.defaults.unit = "Bps";
+        spec.vizConfig.spec.fieldConfig.defaults.custom.scaleDistribution = {
+          type = "symlog";
+          log = 10;
+        };
       };
       interface-packets = {
         spec.title = "Traffic (Packets)";
@@ -1165,6 +1169,10 @@
           "lastNotNull"
         ];
         spec.vizConfig.spec.fieldConfig.defaults.unit = "pps";
+        spec.vizConfig.spec.fieldConfig.defaults.custom.scaleDistribution = {
+          type = "symlog";
+          log = 10;
+        };
       };
       interface-errors = {
         spec.title = "Errors";
@@ -1236,6 +1244,10 @@
           "lastNotNull"
         ];
         spec.vizConfig.spec.fieldConfig.defaults.unit = "pps";
+        spec.vizConfig.spec.fieldConfig.defaults.custom.scaleDistribution = {
+          type = "symlog";
+          log = 10;
+        };
       };
     };
   };
