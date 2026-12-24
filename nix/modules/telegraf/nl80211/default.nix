@@ -19,7 +19,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pkg-config
   ];
 
-  cargoHash = "sha256-e+/NzJ1ZMR2MPi8mQKHa0PvCv7Z70TsRygt8CsQzdRc=";
+  cargoHash = "sha256-r8Aghc72ykVnsHesg2wi/xB6o1zhzLL79o9qrKG0X+k=";
 
   passthru.devShell = mkShell {
     packages = [
@@ -29,4 +29,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
       finalAttrs
     ];
   };
+
+  meta.mainProgram = "nl80211";
 })
