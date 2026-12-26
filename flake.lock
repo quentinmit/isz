@@ -113,11 +113,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794882506,
-        "narHash": "sha256-k5hBxvfkHY8fkEeTy+6nTmWcT+PuBjqc2gzuA+P+Vp8=",
+        "lastModified": 1798323050,
+        "narHash": "sha256-oe04G2xqztAp8UKhVwsCGwglJOCHPv7NuOyp+BlcD54=",
         "owner": "quentinmit",
         "repo": "bluechips",
-        "rev": "3530d851b0ce9d415f2bf29359672f97afc7c39b",
+        "rev": "5e6b678c7026e688a7d25be06c2235aaf79c5bf9",
         "type": "github"
       },
       "original": {
