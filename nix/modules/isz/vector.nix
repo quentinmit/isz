@@ -75,6 +75,7 @@ in {
             expanded_key_case = "preserve";
             auth.strategy = "bearer";
             auth.token = "SECRET[systemd.loki_oauth_token]";
+            request.retry_attempts = 20; # According to the docs, this should limit retries to about 5 hours.
             dangerously_allow_unconfined_template_resolution = true;
           };
         }));
