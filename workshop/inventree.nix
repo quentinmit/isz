@@ -10,6 +10,7 @@
     services.inventree = {
       enable = true;
       packages = options.services.inventree.packages.default.overrideScope (it-final: it-prev: {
+          python = it-final.callPackage ({ python313 }: python313) { };
           src = it-prev.src.overrideAttrs (old: {
             patches = (old.patches or []) ++ [
               ../nix/pkgs/inventree/sso.patch
