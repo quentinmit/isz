@@ -8,14 +8,14 @@
 # Based on https://github.com/flathub/com.boxy_svg.BoxySVG/blob/master/com.boxy_svg.BoxySVG.yaml
 
 let
-  version = "4.95.0";
+  version = "4.116.0";
 in stdenvNoCC.mkDerivation {
   pname = "boxy-svg";
   inherit version;
 
   src = fetchzip {
     url = "https://storage.boxy-svg.com/builds/boxy-svg-v${version}-linux-x64.zip";
-    hash = "sha256-lnf+A4SZEMUA7mXtl3LgASOnLjWjP6khIjInSsXttnU=";
+    hash = "sha256-RyF8R1Yh+ATwqbhyIXxmxxmwXnOE8kfn0EPyB8tCjkc=";
   };
 
   nativeBuildInputs = [
