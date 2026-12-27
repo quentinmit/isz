@@ -39,6 +39,12 @@ let
       runHook postInstall
     '';
   });
+  sdl2 = fetchFromGitHub {
+    owner = "libsdl-org";
+    repo = "SDL";
+    rev = "2e5b9a860e69afc9fa5259c7b1f0bd52857d475e";
+    hash = "sha256-b7rfjhcDASsNlUhq9MeDf3THh/gTHZ+ybddcZJSGkmU=";
+  };
   romFiles = builtins.mapAttrs (name: hash: requireFile {
     inherit name hash;
     message = ''
@@ -95,6 +101,9 @@ in clangStdenv.mkDerivation {
     sed -i '/file(CHMOD ..DIRECTX_DXC_TOOL./d' UnleashedRecomp/CMakeLists.txt
 
     ${lib.concatMapStringsSep "\n" (f: "cp ${f} UnleashedRecompLib/private/${f.name}") (builtins.attrValues romFiles)}
+
+    rm -rf thirdparty/SDL
+    ln -sf ${sdl2} thirdparty/SDL
   '';
 
   nativeBuildInputs = [
