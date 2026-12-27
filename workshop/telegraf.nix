@@ -60,6 +60,9 @@
             hostname = "workshop-kvm";
             app = "jetkvm";
           };
+          extraConfig = {
+            http_headers.Cookie = "authToken=\${JETKVM_AUTHTOKEN}";
+          };
         };
         greptimedb.url = "https://greptimedb.isz.wtf/metrics";
       };
