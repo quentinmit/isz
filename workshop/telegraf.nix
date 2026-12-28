@@ -43,6 +43,13 @@
         { ip = "172.30.97.20"; }
         { ip = "172.30.97.23"; }
       ];
+      mikrotik.upgrade.routeros = [
+        { major = 7; channel = "long-term"; }
+        { major = 7; channel = "stable"; }
+      ];
+      mikrotik.upgrade.swos.models = [
+        "css106"
+      ];
       prometheus.apps = {
         grafana.url = "https://grafana.isz.wtf/metrics";
         influx.url = "https://influx.isz.wtf/metrics";

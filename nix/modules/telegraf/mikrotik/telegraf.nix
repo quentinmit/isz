@@ -1,4 +1,4 @@
-{ lib, pkgs, config, options, ...}@args:
+{ lib, pkgs, config, options, ...}:
 let
   cfg = config.isz.telegraf.mikrotik;
 in {
@@ -6,6 +6,7 @@ in {
     ./api.nix
     ./swos.nix
     ./snmp.nix
+    ./upgrade.nix
   ];
   config = {
     isz.telegraf.interval.mikrotik = lib.mkOptionDefault "30s";
