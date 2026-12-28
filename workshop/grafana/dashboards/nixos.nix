@@ -75,36 +75,46 @@
           fn = "last1";
         }
         {
-          database = "mikrotik";
-          table = ":system:package:update";
-          tags = [
-            "hostname"
-          ];
-          fields = [
-            {
-              expression = "'routeros'";
-              name = "type";
-            }
-            "installed-version"
-            "latest-version"
-            "status"
-          ];
-          fn = "last1";
+          rawSql = ''
+            WITH latest AS (
+              SELECT DISTINCT ON (major, channel)
+                major, channel, version
+              FROM mikrotik."upgrade-routeros"
+              WHERE
+                ($__timeFilter(greptime_timestamp))
+              ORDER BY major, channel, greptime_timestamp DESC
+            )
+            SELECT DISTINCT ON (hostname)
+              greptime_timestamp,
+              hostname, 'routeros' AS "type", "installed-version", COALESCE("latest-version", latest.version) AS "latest-version", status
+            FROM
+              "mikrotik".":system:package:update" u
+            LEFT JOIN latest ON latest.major = CAST(substr_index("installed-version", '.', 1) AS int) AND latest.channel = u.channel
+            WHERE
+              ($__timeFilter(greptime_timestamp))
+            ORDER BY hostname, greptime_timestamp DESC
+          '';
         }
         {
-          database = "mikrotik";
-          table = "swos";
-          tags = [
-            "hostname"
-          ];
-          fields = [
-            {
-              expression = "'swos'";
-              name = "type";
-            }
-            "installed-version"
-          ];
-          fn = "last1";
+          rawSql = ''
+            WITH latest AS (
+              SELECT DISTINCT ON (model)
+                model, version
+              FROM mikrotik."upgrade-swos"
+              WHERE
+                ($__timeFilter(greptime_timestamp))
+              ORDER BY model, greptime_timestamp DESC
+            )
+            SELECT DISTINCT ON (hostname)
+              greptime_timestamp,
+              hostname, ('swos') AS "type", "installed-version", latest.version AS "latest-version"
+            FROM
+              "mikrotik"."swos" s
+            LEFT JOIN latest ON latest.model = lower(substr_index(s."board-name", '-', 1))
+            WHERE
+              ($__timeFilter(greptime_timestamp))
+            ORDER BY hostname, greptime_timestamp DESC
+          '';
         }
       ];
       spec.data.spec.transformations = [
