@@ -31,7 +31,7 @@ in {
   config = {
     isz.telegraf.interval.mikrotik-upgrade = lib.mkOptionDefault "30m";
     services.telegraf.extraConfig = lib.mkMerge [
-      {
+      (lib.mkIf (cfg.routeros != []) {
         inputs.http = lib.map (version: {
           alias = "mikrotik_upgrade_routeros_${toString version.major}_${version.channel}";
           name_override = "mikrotik-upgrade-routeros";
@@ -47,8 +47,8 @@ in {
           data_format = "grok";
           grok_patterns = ["^%{NOTSPACE:version} %{NUMBER:build:int}$"];
         }) cfg.routeros;
-      }
-      {
+      })
+      (lib.mkIf (cfg.swos.models != []) {
         inputs.http = lib.map (model: {
           alias = "mikrotik_upgrade_swos_${model}";
           name_override = "mikrotik-upgrade-swos";
@@ -63,7 +63,7 @@ in {
           data_format = "grok";
           grok_patterns = ["^%{GREEDYDATA:version}\.%{POSINT:build:int}$"];
         }) cfg.swos.models;
-      }
+      })
     ];
   };
 }
