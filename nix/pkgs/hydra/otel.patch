@@ -1,3 +1,16 @@
+diff --git a/subprojects/crates/tracing/src/lib.rs b/subprojects/crates/tracing/src/lib.rs
+index e11c52e9..44aabd91 100644
+--- a/subprojects/crates/tracing/src/lib.rs
++++ b/subprojects/crates/tracing/src/lib.rs
+@@ -67,6 +67,8 @@ impl Drop for TracingGuard {
+ #[cfg(feature = "otel")]
+ fn init_tracer_provider()
+ -> Result<opentelemetry_sdk::trace::SdkTracerProvider, opentelemetry_otlp::ExporterBuildError> {
++    opentelemetry::global::set_text_map_propagator(opentelemetry_sdk::propagation::TraceContextPropagator::new());
++
+     let exporter = opentelemetry_otlp::SpanExporter::builder().build()?;
+ 
+     Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
 diff --git a/subprojects/hydra-builder/src/activity_spans.rs b/subprojects/hydra-builder/src/activity_spans.rs
 new file mode 100644
 index 00000000..b9f76ed0
