@@ -1,9 +1,9 @@
 diff --git a/subprojects/hydra-builder/src/activity_spans.rs b/subprojects/hydra-builder/src/activity_spans.rs
 new file mode 100644
-index 00000000..611c6185
+index 00000000..b9f76ed0
 --- /dev/null
 +++ b/subprojects/hydra-builder/src/activity_spans.rs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,115 @@
 +//! Mirrors nix-daemon activities and build phases as tracing spans.
 +//! Spans end when dropped, so never enter them.
 +
@@ -26,12 +26,9 @@ index 00000000..611c6185
 +fn nix_verbosity_to_tracing_level(verbosity: Verbosity) -> Level {
 +    match verbosity {
 +        Verbosity::Error => Level::ERROR,
-+        Verbosity::Warn => Level::WARN,
-+        Verbosity::Notice => Level::WARN,
-+        Verbosity::Info => Level::INFO,
-+        Verbosity::Talkative => Level::INFO,
-+        Verbosity::Chatty => Level::DEBUG,
-+        Verbosity::Debug => Level::DEBUG,
++        Verbosity::Warn | Verbosity::Notice => Level::WARN,
++        Verbosity::Info | Verbosity::Talkative => Level::INFO,
++        Verbosity::Chatty | Verbosity::Debug => Level::DEBUG,
 +        Verbosity::Vomit => Level::TRACE,
 +    }
 +}
@@ -57,6 +54,7 @@ index 00000000..611c6185
 +    }
 +
 +    pub(crate) fn handle(&mut self, msg: &LogMessage) {
++        ::tracing::trace!(name: "LogMessage", message = ?msg);
 +        match msg {
 +            LogMessage::StartActivity(a) => self.start(a),
 +            LogMessage::StopActivity(a) => {
@@ -88,6 +86,12 @@ index 00000000..611c6185
 +            // tracing has no array fields.
 +            "nix.fields" = serde_json::to_string(&a.fields).unwrap_or_default(),
 +        );
++        // Using a disabled span as a parent will result in disconnected spans.
++        let span = if span.is_disabled() {
++            parent.clone()
++        } else {
++            span
++        };
 +        self.activities
 +            .insert(a.id, ActivitySpan { span, phase: None });
 +    }
