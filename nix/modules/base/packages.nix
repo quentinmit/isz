@@ -133,7 +133,7 @@ let
     atop
     #broken on aarch64 below
     btop
-    iotop
+    iotop-c
     psmisc
     strace
     sysstat
