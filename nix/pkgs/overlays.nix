@@ -1,5 +1,24 @@
 final: prev: let
   inherit (final) lib;
+  hydra-extension = let
+    patches = [
+      ./hydra/otel.patch
+    ];
+    cargoHash = "sha256-Pe90eBWoj4pSuUWeyKxjFeBcU25XCF3f9zBu/RlzAzw=";
+  in (old: {
+    patches = (old.patches or []) ++ patches;
+    cargoDeps = final.rustPlatform.fetchCargoVendor {
+      inherit (old)
+        pname
+        version
+        src
+      ;
+      patches = (old.cargoDeps.patches or []) ++ patches;
+      hash = cargoHash;
+    };
+    inherit cargoHash;
+
+  });
 in {
   lesspipe = prev.lesspipe.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
@@ -223,14 +242,6 @@ in {
       };
     };
   };
-  hydra-builder = prev.hydra-builder.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [
-      ./hydra/otel.patch
-    ];
-  });
-  hydra-queue-runner = prev.hydra-queue-runner.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [
-      ./hydra/otel.patch
-    ];
-  });
+  hydra-builder = prev.hydra-builder.overrideAttrs hydra-extension;
+  hydra-queue-runner = prev.hydra-queue-runner.overrideAttrs hydra-extension;
 }

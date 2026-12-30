@@ -1,16 +1,220 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 90fb60c1..d65b33b4 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1837,6 +1837,7 @@ dependencies = [
+  "toml 1.1.6+spec-1.1.0",
+  "tonic",
+  "tonic-prost",
++ "tonic-tracing-opentelemetry",
+  "tower",
+  "tracing",
+  "url",
+@@ -1965,6 +1966,7 @@ dependencies = [
+  "tonic-health",
+  "tonic-prost",
+  "tonic-reflection",
++ "tonic-tracing-opentelemetry",
+  "tower",
+  "tower-http 0.7.1",
+  "tracing",
+@@ -3227,7 +3229,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1ad9c5423459fa2f729b8d9235fab810aa29628b171467744fc86d21460ad70d"
+ dependencies = [
+  "anyhow",
+- "itertools 0.14.0",
++ "itertools 0.15.0",
+  "proc-macro2",
+  "quote",
+  "syn 2.0.119",
+@@ -4661,6 +4663,26 @@ dependencies = [
+  "tonic-prost",
+ ]
+ 
++[[package]]
++name = "tonic-tracing-opentelemetry"
++version = "0.42.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f49b817caddd6c70da9082183c5586933898cc9a7e01d0787002cef1cebdd0cc"
++dependencies = [
++ "futures-core",
++ "futures-util",
++ "http",
++ "http-body",
++ "hyper",
++ "opentelemetry",
++ "pin-project-lite",
++ "tonic",
++ "tower",
++ "tracing",
++ "tracing-opentelemetry",
++ "tracing-opentelemetry-instrumentation-sdk",
++]
++
+ [[package]]
+ name = "tonic-types"
+ version = "0.14.6"
+@@ -4808,6 +4830,19 @@ dependencies = [
+  "web-time",
+ ]
+ 
++[[package]]
++name = "tracing-opentelemetry-instrumentation-sdk"
++version = "0.42.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2cf241306a1d759615c23986f97e859dc4258483bf751802a7cfcf94949dfcbe"
++dependencies = [
++ "http",
++ "opentelemetry",
++ "opentelemetry-semantic-conventions",
++ "tracing",
++ "tracing-opentelemetry",
++]
++
+ [[package]]
+ name = "tracing-subscriber"
+ version = "0.3.23"
+diff --git a/Cargo.toml b/Cargo.toml
+index dc5833b2..ef3ea941 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -119,6 +119,7 @@ tonic-health = { version = "0.14", default-features = false }
+ tonic-prost = "0.14"
+ tonic-prost-build = "0.14"
+ tonic-reflection = "0.14"
++tonic-tracing-opentelemetry = "0.42.1"
+ tower = "0.5"
+ tower-http = "0.7"
+ tracing = "0.1"
 diff --git a/subprojects/crates/tracing/src/lib.rs b/subprojects/crates/tracing/src/lib.rs
-index e11c52e9..44aabd91 100644
+index e11c52e9..72e026ed 100644
 --- a/subprojects/crates/tracing/src/lib.rs
 +++ b/subprojects/crates/tracing/src/lib.rs
-@@ -67,6 +67,8 @@ impl Drop for TracingGuard {
+@@ -67,6 +67,10 @@ impl Drop for TracingGuard {
  #[cfg(feature = "otel")]
  fn init_tracer_provider()
  -> Result<opentelemetry_sdk::trace::SdkTracerProvider, opentelemetry_otlp::ExporterBuildError> {
-+    opentelemetry::global::set_text_map_propagator(opentelemetry_sdk::propagation::TraceContextPropagator::new());
++    opentelemetry::global::set_text_map_propagator(
++        opentelemetry_sdk::propagation::TraceContextPropagator::new(),
++    );
 +
      let exporter = opentelemetry_otlp::SpanExporter::builder().build()?;
  
      Ok(opentelemetry_sdk::trace::SdkTracerProvider::builder()
+diff --git a/subprojects/crates/tracing/src/propagate.rs b/subprojects/crates/tracing/src/propagate.rs
+index 72fa60c5..a128d7a6 100644
+--- a/subprojects/crates/tracing/src/propagate.rs
++++ b/subprojects/crates/tracing/src/propagate.rs
+@@ -1,52 +1,46 @@
+ // Based on https://heikoseeberger.de/2023-08-28-dist-tracing-3/
+ 
++use std::collections::HashMap;
++
+ #[cfg(feature = "otel")]
+ use opentelemetry::{global, propagation::Injector};
+ #[cfg(feature = "otel")]
+ use tracing_opentelemetry::OpenTelemetrySpanExt;
+ 
+-pub fn accept_trace<B>(request: http::Request<B>) -> http::Request<B> {
++pub fn attach_context<S: std::hash::BuildHasher>(span: &mut tracing::Span, metadata: &HashMap<String, String, S>) {
++    let _ = span;
++    let _ = metadata;
+     #[cfg(feature = "otel")]
+     {
+-        let parent_context = global::get_text_map_propagator(|propagator| {
+-            propagator.extract(&opentelemetry_http::HeaderExtractor(request.headers()))
+-        });
+-        let _ = tracing::Span::current().set_parent(parent_context);
++        let parent_context =
++            global::get_text_map_propagator(|propagator| propagator.extract(metadata));
++        if let Err(e) = span.set_parent(parent_context) {
++            tracing::warn!("could not attach context: {e}");
++        }
+     }
+-    request
+ }
+ 
+ #[cfg(feature = "otel")]
+-struct MetadataInjector<'a>(&'a mut tonic::metadata::MetadataMap);
++struct MapMetadataInjector<'a>(&'a mut HashMap<String, String>);
+ 
+ #[cfg(feature = "otel")]
+-impl Injector for MetadataInjector<'_> {
++impl Injector for MapMetadataInjector<'_> {
+     fn set(&mut self, key: &str, value: String) {
+-        use tonic::metadata::{MetadataKey, MetadataValue};
+-        use tracing::warn;
+-
+-        match MetadataKey::from_bytes(key.as_bytes()) {
+-            Ok(key) => match MetadataValue::try_from(&value) {
+-                Ok(value) => {
+-                    self.0.insert(key, value);
+-                }
+-                Err(error) => warn!(value, error = format!("{error:#}"), "parse metadata value"),
+-            },
+-            Err(error) => warn!(key, error = format!("{error:#}"), "parse metadata key"),
+-        }
++        self.0.insert(key.to_owned(), value);
+     }
+ }
+ 
+-#[allow(unused_mut)]
+-pub fn send_trace<T>(
+-    mut request: tonic::Request<T>,
+-) -> Result<tonic::Request<T>, Box<tonic::Status>> {
++#[must_use]
++pub fn get_trace_metadata() -> HashMap<String, String> {
+     #[cfg(feature = "otel")]
+     {
++        let mut metadata = HashMap::new();
+         global::get_text_map_propagator(|propagator| {
+             let context = tracing::Span::current().context();
+-            propagator.inject_context(&context, &mut MetadataInjector(request.metadata_mut()));
++            propagator.inject_context(&context, &mut MapMetadataInjector(&mut metadata));
+         });
++        metadata
+     }
+-    Ok(request)
++    #[cfg(not(feature = "otel"))]
++    HashMap::new()
+ }
+diff --git a/subprojects/hydra-builder/Cargo.toml b/subprojects/hydra-builder/Cargo.toml
+index 9f41f50b..d00b13f5 100644
+--- a/subprojects/hydra-builder/Cargo.toml
++++ b/subprojects/hydra-builder/Cargo.toml
+@@ -49,15 +49,18 @@ harmonia-utils-hash.workspace       = true
+ gethostname.workspace = true
+ nix                   = { workspace = true, features = [ "fs" ] }
+ 
+-binary-cache.workspace             = true
+-daemon-client-utils.workspace      = true
++binary-cache.workspace = true
++daemon-client-utils.workspace = true
+ harmonia-store-path-info.workspace = true
+-hydra-programs.workspace           = true
+-hydra-proto                        = { workspace = true, features = [ "client" ] }
+-hydra-tracing                      = { workspace = true, features = [ "tonic" ] }
+-nix-support.workspace              = true
+-store-path-utils.workspace         = true
+-store-transfer.workspace           = true
++hydra-programs.workspace = true
++hydra-proto = { workspace = true, features = [ "client" ] }
++hydra-tracing = { workspace = true, features = [ "tonic" ] }
++nix-support.workspace = true
++store-path-utils.workspace = true
++store-transfer.workspace = true
++tonic-tracing-opentelemetry = { workspace = true, optional = true, features = [
++    "tracing_level_info",
++] }
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
+ procfs-core.workspace = true
+@@ -69,4 +72,4 @@ sysinfo.workspace = true
+ tikv-jemallocator.workspace = true
+ 
+ [features]
+-otel = [ "hydra-tracing/otel" ]
++otel = [ "hydra-tracing/otel", "tonic-tracing-opentelemetry" ]
 diff --git a/subprojects/hydra-builder/src/activity_spans.rs b/subprojects/hydra-builder/src/activity_spans.rs
 new file mode 100644
 index 00000000..b9f76ed0
@@ -132,6 +336,132 @@ index 00000000..b9f76ed0
 +fn lossy(bytes: &[u8]) -> Cow<'_, str> {
 +    String::from_utf8_lossy(bytes)
 +}
+diff --git a/subprojects/hydra-builder/src/grpc.rs b/subprojects/hydra-builder/src/grpc.rs
+index c7906a9c..c5078bdb 100644
+--- a/subprojects/hydra-builder/src/grpc.rs
++++ b/subprojects/hydra-builder/src/grpc.rs
+@@ -9,6 +9,7 @@ use tonic::{
+     service::interceptor::InterceptedService,
+     transport::{Channel, Endpoint},
+ };
++use tracing::Instrument;
+ 
+ use backon::RetryableWithContext as _;
+ use harmonia_store_path::StorePath;
+@@ -36,9 +37,7 @@ pub enum BuilderInterceptor {
+ }
+ 
+ impl tonic::service::Interceptor for BuilderInterceptor {
+-    fn call(&mut self, request: Request<()>) -> Result<Request<()>, tonic::Status> {
+-        let mut request = hydra_tracing::propagate::send_trace(request).map_err(|e| *e)?;
+-
++    fn call(&mut self, mut request: Request<()>) -> Result<Request<()>, tonic::Status> {
+         if let Self::Token { token } = self {
+             request
+                 .metadata_mut()
+@@ -49,11 +48,21 @@ impl tonic::service::Interceptor for BuilderInterceptor {
+     }
+ }
+ 
++#[cfg(feature = "otel")]
++type ServiceClient = RunnerServiceClient<
++    InterceptedService<
++        tonic_tracing_opentelemetry::middleware::client::OtelGrpcService<Channel>,
++        BuilderInterceptor,
++    >,
++>;
++#[cfg(not(feature = "otel"))]
++type ServiceClient = RunnerServiceClient<InterceptedService<Channel, BuilderInterceptor>>;
++
+ #[derive(Debug, Clone)]
+-pub struct BuilderClient(pub RunnerServiceClient<InterceptedService<Channel, BuilderInterceptor>>);
++pub struct BuilderClient(pub ServiceClient);
+ 
+ impl std::ops::Deref for BuilderClient {
+-    type Target = RunnerServiceClient<InterceptedService<Channel, BuilderInterceptor>>;
++    type Target = ServiceClient;
+     fn deref(&self) -> &Self::Target {
+         &self.0
+     }
+@@ -282,6 +291,11 @@ pub async fn init_client(cli: &crate::config::Cli) -> Result<BuilderClient, Buil
+         BuilderInterceptor::Noop
+     };
+ 
++    #[cfg(feature = "otel")]
++    let channel = tower::ServiceBuilder::new()
++        .layer(tonic_tracing_opentelemetry::middleware::client::OtelGrpcLayer::default())
++        .service(channel);
++
+     Ok(BuilderClient(
+         RunnerServiceClient::with_interceptor(channel, interceptor)
+             .max_decoding_message_size(50 * 1024 * 1024)
+@@ -362,25 +376,28 @@ pub async fn start_bidirectional_stream(
+     let state2 = state.clone();
+     let ping_stream = async_stream::stream! {
+         yield BuilderRequest {
+-            message: Some(builder_request::Message::Join(join_msg))
++            message: Some(builder_request::Message::Join(join_msg)),
++            metadata: hydra_tracing::propagate::get_trace_metadata(),
+         };
+ 
+         let mut interval = tokio::time::interval(Duration::from_secs(state.config.ping_interval));
+         loop {
+             interval.tick().await;
+ 
+-            let ping = match state.get_ping_message() {
+-                Ok(v) => builder_request::Message::Ping(v),
++            let span = tracing::info_span!("ping");
++            let msg = match span.in_scope(|| state.get_ping_message().map(|ping| BuilderRequest {
++                message: Some(builder_request::Message::Ping(ping)),
++                metadata: hydra_tracing::propagate::get_trace_metadata(),
++            })) {
++                Ok(v) => v,
+                 Err(e) => {
+                     tracing::error!("Failed to construct ping message: {e}");
+                     continue
+                 },
+             };
+-            tracing::debug!("sending ping: {ping:?}");
++            tracing::debug!("sending ping: {:?}", msg.message);
+ 
+-            yield BuilderRequest {
+-                message: Some(ping)
+-            };
++            yield msg;
+         }
+     };
+ 
+@@ -399,14 +416,26 @@ pub async fn start_bidirectional_stream(
+ 
+     let mut consecutive_failure_count = 0;
+     while let Some(item) = stream.next().await {
+-        match item.map(|v| v.message) {
+-            Ok(Some(v)) => {
++        match item {
++            Ok(hydra_proto::RunnerRequest {
++                message: Some(v),
++                metadata,
++            }) => {
+                 consecutive_failure_count = 0;
+-                if let Err(err) = handle_request(state2.clone(), v).await {
++                let name = match v {
++                    runner_request::Message::Join(_) => "RunnerRequest/Join",
++                    runner_request::Message::ConfigUpdate(_) => "RunnerRequest/ConfigUpdate",
++                    runner_request::Message::Ping(_) => "RunnerRequest/Ping",
++                    runner_request::Message::Build(_) => "RunnerRequest/Build",
++                    runner_request::Message::Abort(_) => "RunnerRequest/Abort",
++                };
++                let mut span = tracing::info_span!("RunnerRequest", otel.name = name, otel.kind = "server");
++                hydra_tracing::propagate::attach_context(&mut span, &metadata);
++                if let Err(err) = handle_request(state2.clone(), v).instrument(span).await {
+                     tracing::error!("Failed to correctly handle request: {err}");
+                 }
+             }
+-            Ok(None) => {
++            Ok(_) => {
+                 consecutive_failure_count = 0;
+             }
+             Err(e) => {
 diff --git a/subprojects/hydra-builder/src/lib.rs b/subprojects/hydra-builder/src/lib.rs
 index 89681869..3d823de1 100644
 --- a/subprojects/hydra-builder/src/lib.rs
@@ -173,3 +503,319 @@ index a3fd31b2..4216f839 100644
              drop(log_tx);
              result_log.await.wrap_err("build_derivation failed")?
          };
+diff --git a/subprojects/hydra-queue-runner/Cargo.toml b/subprojects/hydra-queue-runner/Cargo.toml
+index 1836b82a..eb4226ae 100644
+--- a/subprojects/hydra-queue-runner/Cargo.toml
++++ b/subprojects/hydra-queue-runner/Cargo.toml
+@@ -76,6 +76,7 @@ nix-support.workspace                    = true
+ sha2.workspace                           = true
+ store-path-utils.workspace               = true
+ store-transfer.workspace                 = true
++tonic-tracing-opentelemetry              = { workspace = true, optional = true }
+ 
+ [dev-dependencies]
+ harmonia-file-nar = { workspace = true, features = [ "test" ] }
+@@ -88,4 +89,4 @@ procfs.workspace = true
+ tikv-jemallocator.workspace = true
+ 
+ [features]
+-otel = [ "hydra-tracing/otel" ]
++otel = [ "hydra-tracing/otel", "tonic-tracing-opentelemetry" ]
+diff --git a/subprojects/hydra-queue-runner/src/server/grpc.rs b/subprojects/hydra-queue-runner/src/server/grpc.rs
+index f78412a6..bdde3dae 100644
+--- a/subprojects/hydra-queue-runner/src/server/grpc.rs
++++ b/subprojects/hydra-queue-runner/src/server/grpc.rs
+@@ -16,7 +16,7 @@ use tonic::service::interceptor::InterceptedService;
+ use tower::ServiceBuilder;
+ use tracing::Instrument as _;
+ 
+-use crate::state::{Machine, MachineMessage, State};
++use crate::state::{Machine, State};
+ use hydra_proto::ProtoStorePath;
+ use hydra_proto::{
+     BuildResultInfo, BuilderRequest, JoinResponse, LogChunk, MultipartPartsRequest,
+@@ -201,18 +201,23 @@ impl Server {
+             },
+         );
+ 
+-        let mut server = tonic::transport::Server::builder().layer(
+-            ServiceBuilder::new()
+-                .layer(
+-                    tower_http::trace::TraceLayer::new_for_grpc().make_span_with(
+-                        tower_http::trace::DefaultMakeSpan::new()
+-                            .level(tracing::Level::INFO)
+-                            .include_headers(false),
+-                    ),
+-                )
+-                .map_request(hydra_tracing::propagate::accept_trace),
++        let server = tonic::transport::Server::builder().layer(
++            ServiceBuilder::new().layer(
++                tower_http::trace::TraceLayer::new_for_grpc().make_span_with(
++                    tower_http::trace::DefaultMakeSpan::new()
++                        .level(tracing::Level::INFO)
++                        .include_headers(false),
++                ),
++            ),
+         );
+ 
++        #[cfg(not(feature = "otel"))]
++        let mut server = server;
++
++        #[cfg(feature = "otel")]
++        let mut server =
++            server.layer(tonic_tracing_opentelemetry::middleware::server::OtelGrpcLayer::default());
++
+         if state.mtls.enabled() {
+             tracing::info!("Using mtls");
+             let (client_ca_cert, server_identity) = state.mtls.get().await?;
+@@ -294,7 +299,7 @@ impl RunnerService for Server {
+         use tokio_stream::StreamExt as _;
+ 
+         let mut stream = req.into_inner();
+-        let (input_tx, mut input_rx) = mpsc::channel::<MachineMessage>(128);
++        let (input_tx, mut input_rx) = mpsc::channel::<RunnerRequest>(128);
+         let use_presigned_uploads = self.state.config.use_presigned_uploads();
+         let forced_substituters = self.state.config.get_forced_substituters();
+         let machine = match stream.next().await {
+@@ -331,6 +336,7 @@ impl RunnerService for Server {
+                     machine_id: machine_id.to_string(),
+                     max_concurrent_downloads: state.config.get_max_concurrent_downloads(),
+                 })),
++                metadata: hydra_tracing::propagate::get_trace_metadata(),
+             }))
+             .await
+         {
+@@ -344,19 +350,21 @@ impl RunnerService for Server {
+             loop {
+                 tokio::select! {
+                     _ = ping_interval.tick() => {
+-                        let msg = RunnerRequest {
++                        let span = tracing::info_span!("ping");
++                        let msg = span.in_scope(|| RunnerRequest {
+                             message: Some(hydra_proto::runner_request::Message::Ping(SimplePingMessage {
+                                 message: "ping".into(),
+-                            }))
+-                        };
+-                        if let Err(e) = output_tx.send(Ok(msg)).await {
++                            })),
++                            metadata: hydra_tracing::propagate::get_trace_metadata(),
++                        });
++                        if let Err(e) = output_tx.send(Ok(msg)).instrument(span).await {
+                             tracing::error!("Failed to send message to machine={machine_id} e={e}");
+                             break
+                         }
+                     },
+                     msg = input_rx.recv() => {
+                         if let Some(msg) = msg {
+-                            if let Err(e) = output_tx.send(Ok(msg.into_request())).await {
++                            if let Err(e) = output_tx.send(Ok(msg)).await {
+                                 tracing::error!("Failed to send message to machine={machine_id} e={e}");
+                                 break
+                             }
+@@ -364,9 +372,20 @@ impl RunnerService for Server {
+                             break
+                         }
+                     },
+-                    msg = stream.next() => match msg.map(|v| v.map(|v| v.message)) {
+-                        Some(Ok(Some(msg))) => handle_message(&state, msg),
+-                        Some(Ok(None)) => (), // empty meesage can be ignored
++                    msg = stream.next() => match msg {
++                        Some(Ok(BuilderRequest {
++                            message: Some(msg),
++                            metadata,
++                        })) => {
++                            let name = match msg {
++                                builder_request::Message::Join(_) => "BuilderRequest/Join",
++                                builder_request::Message::Ping(_) => "BuilderRequest/Ping",
++                            };
++                            let mut span = tracing::info_span!("BuilderRequest", otel.name = name, otel.kind = "server");
++                            hydra_tracing::propagate::attach_context(&mut span, &metadata);
++                            span.in_scope(|| handle_message(&state, msg));
++                        },
++                        Some(Ok(_)) => (), // empty message can be ignored
+                         Some(Err(err)) => {
+                             if let Some(io_err) = match_for_io_error(&err)
+                                 && io_err.kind() == std::io::ErrorKind::BrokenPipe {
+diff --git a/subprojects/hydra-queue-runner/src/state/machine.rs b/subprojects/hydra-queue-runner/src/state/machine.rs
+index b06366a0..824f6c92 100644
+--- a/subprojects/hydra-queue-runner/src/state/machine.rs
++++ b/subprojects/hydra-queue-runner/src/state/machine.rs
+@@ -9,7 +9,9 @@ use db::models::BuildID;
+ 
+ use super::{RemoteBuild, System};
+ use crate::config::{MachineFreeFn, MachineSortFn};
+-use hydra_proto::{AbortMessage, BuildMessage, JoinMessage, PresignedUploadOpts, runner_request};
++use hydra_proto::{
++    AbortMessage, BuildMessage, JoinMessage, PresignedUploadOpts, RunnerRequest, runner_request,
++};
+ 
+ #[derive(Debug, thiserror::Error)]
+ pub enum MachineError {
+@@ -17,10 +19,10 @@ pub enum MachineError {
+     ConfigIncompat(String),
+ 
+     #[error("failed to send message to machine: channel closed")]
+-    Channel(#[from] mpsc::error::SendError<Message>),
++    Channel(Box<mpsc::error::SendError<RunnerRequest>>),
+ 
+     #[error("failed to send message to machine: {0}")]
+-    TrySend(#[from] mpsc::error::TrySendError<Message>),
++    TrySend(Box<mpsc::error::TrySendError<RunnerRequest>>),
+ 
+     #[error("machine was removed")]
+     Closed,
+@@ -29,6 +31,18 @@ pub enum MachineError {
+     Uuid(#[from] uuid::Error),
+ }
+ 
++impl From<mpsc::error::SendError<RunnerRequest>> for MachineError {
++    fn from(error: mpsc::error::SendError<RunnerRequest>) -> Self {
++        Self::Channel(Box::new(error))
++    }
++}
++
++impl From<mpsc::error::TrySendError<RunnerRequest>> for MachineError {
++    fn from(error: mpsc::error::TrySendError<RunnerRequest>) -> Self {
++        Self::TrySend(Box::new(error))
++    }
++}
++
+ pub use hydra_proto::Pressure;
+ pub(crate) use hydra_proto::PressureState;
+ 
+@@ -536,7 +550,7 @@ pub enum Message {
+ 
+ impl Message {
+     #[must_use]
+-    pub fn into_request(self) -> hydra_proto::RunnerRequest {
++    pub fn into_request(self) -> RunnerRequest {
+         let msg = match self {
+             Self::ConfigUpdate(m) => runner_request::Message::ConfigUpdate(m),
+             Self::BuildMessage {
+@@ -563,7 +577,10 @@ impl Message {
+             }),
+         };
+ 
+-        hydra_proto::RunnerRequest { message: Some(msg) }
++        RunnerRequest {
++            message: Some(msg),
++            metadata: hydra_tracing::propagate::get_trace_metadata(),
++        }
+     }
+ }
+ 
+@@ -765,7 +782,7 @@ pub struct Machine {
+     pub nix_version: String,
+     pub joined_at: jiff::Timestamp,
+ 
+-    msg_queue: mpsc::Sender<Message>,
++    msg_queue: mpsc::Sender<RunnerRequest>,
+     pub stats: Arc<Stats>,
+     pub jobs: Arc<parking_lot::RwLock<Jobs>>,
+ }
+@@ -809,7 +826,7 @@ impl Machine {
+     #[tracing::instrument(skip(tx), err)]
+     pub fn new(
+         msg: JoinMessage,
+-        tx: mpsc::Sender<Message>,
++        tx: mpsc::Sender<RunnerRequest>,
+         use_presigned_uploads: bool,
+         forced_substituters: &[String],
+     ) -> Result<Self, MachineError> {
+@@ -888,16 +905,19 @@ impl Machine {
+         // dispatch loop. If the send fails, `detach_unsent_job` removes the job
+         // and the caller cleans up. Otherwise a builder report or
+         // `remove_machine` finalizes it.
+-        if let Err(e) = self.msg_queue.try_send(Message::BuildMessage {
+-            build_id,
+-            drv,
+-            max_log_size,
+-            max_output_size,
+-            max_silent_time,
+-            build_timeout,
+-            presigned_url_opts,
+-            resolved_drv: Box::new(resolved_drv),
+-        }) && self.detach_unsent_job(&path)
++        if let Err(e) = self.msg_queue.try_send(
++            Message::BuildMessage {
++                build_id,
++                drv,
++                max_log_size,
++                max_output_size,
++                max_silent_time,
++                build_timeout,
++                presigned_url_opts,
++                resolved_drv: Box::new(resolved_drv),
++            }
++            .into_request(),
++        ) && self.detach_unsent_job(&path)
+         {
+             return Err(e.into());
+         }
+@@ -918,7 +938,7 @@ impl Machine {
+     #[tracing::instrument(skip(self), fields(build_id=%build_id), err)]
+     pub async fn abort_build(&self, build_id: uuid::Uuid) -> Result<(), MachineError> {
+         self.msg_queue
+-            .send(Message::AbortMessage { build_id })
++            .send(Message::AbortMessage { build_id }.into_request())
+             .await?;
+ 
+         // dont remove job from machine now, we will do that when the job is set to failed/cancelled
+@@ -927,7 +947,9 @@ impl Machine {
+ 
+     #[tracing::instrument(skip(self), err)]
+     pub async fn publish_config_update(&self, change: ConfigUpdate) -> Result<(), MachineError> {
+-        self.msg_queue.send(Message::ConfigUpdate(change)).await?;
++        self.msg_queue
++            .send(Message::ConfigUpdate(change).into_request())
++            .await?;
+         Ok(())
+     }
+ 
+@@ -1156,7 +1178,7 @@ mod tests {
+         hostname: &str,
+         max_jobs: u32,
+         current_jobs: u64,
+-        tx: mpsc::Sender<Message>,
++        tx: mpsc::Sender<RunnerRequest>,
+     ) -> Arc<Machine> {
+         let stats = Stats::new();
+         stats.store_current_jobs(current_jobs);
+@@ -1245,7 +1267,7 @@ mod tests {
+ 
+         assert!(matches!(
+             dispatch(&m, drv("second")),
+-            Err(MachineError::TrySend(mpsc::error::TrySendError::Full(_)))
++            Err(MachineError::TrySend(v)) if matches!(v.as_ref(), &mpsc::error::TrySendError::Full(_))
+         ));
+         let paths: Vec<_> = m.jobs.read().iter().map(|j| j.path.clone()).collect();
+         assert_eq!(paths, [drv("first")]);
+@@ -1281,7 +1303,7 @@ mod tests {
+         let m = machine("m", 8, 0);
+         assert!(matches!(
+             dispatch(&m, drv("test")),
+-            Err(MachineError::TrySend(mpsc::error::TrySendError::Closed(_)))
++            Err(MachineError::TrySend(v)) if matches!(v.as_ref(), &mpsc::error::TrySendError::Closed(_))
+         ));
+         assert!(m.jobs.read().is_empty());
+     }
+diff --git a/subprojects/proto/v1/streaming.proto b/subprojects/proto/v1/streaming.proto
+index b140747d..2fd7dcef 100644
+--- a/subprojects/proto/v1/streaming.proto
++++ b/subprojects/proto/v1/streaming.proto
+@@ -44,6 +44,7 @@ message BuilderRequest {
+     JoinMessage join = 1;
+     PingMessage ping = 2;
+   }
++  map<string, string> metadata = 3;
+ }
+ 
+ message JoinMessage {
+@@ -111,6 +112,7 @@ message RunnerRequest {
+     BuildMessage build = 4;
+     AbortMessage abort = 5;
+   }
++  map<string, string> metadata = 6;
+ }
+ 
+ message JoinResponse {
