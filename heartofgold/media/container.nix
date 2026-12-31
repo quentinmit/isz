@@ -15,6 +15,7 @@
   in {
     inherit requires;
     after = requires;
+    reloadIfChanged = true;
   };
 
   security.polkit = {
@@ -95,11 +96,12 @@
             enable = true;
             # rtorrent 0.16.6 crashes on startup: https://github.com/rakshasa/rtorrent/issues/1689
             package = lib.mkAssert (rtorrent.version != "0.16.6") "rtorrent 0.16.6 is broken" rtorrent;
+
             extraConfig = ''
               upload_rate = 1000
-              port_random = yes
+              network.listen.port.random.set = yes
               dht.mode.set = auto
-              dht.port.set = 6882
+              dht.override_port.set = 6882
               # https://github.com/rakshasa/rtorrent/issues/1569
               network.bind_address.set = 0.0.0.0
               #network.local_address.set = "127.0.0.1"
@@ -111,20 +113,20 @@
               # Define a new throttle class called 10K
               throttle.up = 10K, 10
 
-              protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
+              protocol.encryption.set = handshake_prefer, stream_prefer
 
               # Limits for file handle resources, this is optimized for
               # an `ulimit` of 1024 (a common default). You MUST leave
               # a ceiling of handles reserved for rTorrent's internal needs!
-              # Default 32, sample 50
-              network.http.max_open.set = 100
               # Default 128, sample 600
-              network.max_open_files.set = 1000
+              system.sockets.files.min_alloc.set = 1000
               # Default 768, sample 300
-              network.max_open_sockets.set = 1000
+              system.sockets.max_size.set = 2000
 
               # Memory resource usage (increase if you have a large number of items loaded,
               # and/or the available resources to spend)
+              # Default 32, sample 50
+              system.sockets.http.min_alloc.set = 100
               # Default 3276M, sample 1800M
               pieces.memory.max.set = 4096M
               # Default 16M, sample 4M
@@ -140,7 +142,7 @@
                   (session.path), "rtorrent.pid", " ", (system.pid))
 
               # Other operational settings (check & adapt)
-              encoding.add = UTF-8
+              system.file_name.allow_legacy_utf8.set = yes
               # Default 60
               network.http.dns_cache_timeout.set = 25
               # Default yes
@@ -164,7 +166,8 @@
               ##   Groups = connection_* dht_* peer_* rpc_* storage_* thread_* tracker_* torrent_*
               print = (cat, "Logging to ", (cfg.logfile))
               log.open_file = "log", (cfg.logfile)
-              log.add_output = "info", "log"
+              log.add_output = "errors", "log"
+              log.add_output = "events", "log"
               #log.add_output = "tracker_debug", "log"
 
               # VIEW: Use rtcontrol filter (^X s=KEYWORD, ^X t=TRACKER, ^X f="FILTER")

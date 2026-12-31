@@ -47,6 +47,4 @@ in {
     (mkArr "sonarr")
     (mkArr "prowlarr")
   ];
-  # https://github.com/NixOS/nixpkgs/pull/606941
-  services.prowlarr.package = assert lib.versionOlder pkgs.dotnetCorePackages.sdk_10_0.version "100.405"; pkgs.unstable.prowlarr;
 }
