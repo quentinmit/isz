@@ -703,6 +703,24 @@
         "type": "github"
       }
     },
+    "nix-snapmaker-orca": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_6"
+      },
+      "locked": {
+        "lastModified": 1798593038,
+        "narHash": "sha256-bIoDtOFWjeo42NYwXwQqVm0Fe4tolX2QKUTARzxg07M=",
+        "owner": "chrstnwhlrt",
+        "repo": "nix-snapmaker-orca",
+        "rev": "b022af9ffc778f1e87f764dce794d3800465d59f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "chrstnwhlrt",
+        "repo": "nix-snapmaker-orca",
+        "type": "github"
+      }
+    },
     "nix-std": {
       "locked": {
         "lastModified": 1701658249,
@@ -945,6 +963,22 @@
     },
     "nixpkgs_6": {
       "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_7": {
+      "locked": {
         "lastModified": 1798627441,
         "narHash": "sha256-ZaB88LFhlg4gxD0r8PE9dGAxygc0KcbBe0xFvJL1V+I=",
         "rev": "02a9f7a576edafdffba565cbfd9fabf5996e88f6",
@@ -957,7 +991,7 @@
         "type": "indirect"
       }
     },
-    "nixpkgs_7": {
+    "nixpkgs_8": {
       "locked": {
         "lastModified": 1785090369,
         "narHash": "sha256-JmPsbx37jA7Qga36iij0jsbwV4PVRACnqoVroAt/cAc=",
@@ -1071,7 +1105,7 @@
         "flake-utils": [
           "flake-utils"
         ],
-        "nixpkgs": "nixpkgs_7"
+        "nixpkgs": "nixpkgs_8"
       },
       "locked": {
         "lastModified": 1796459731,
@@ -1230,12 +1264,13 @@
         "lanzaboote": "lanzaboote",
         "mosh-server-upnp": "mosh-server-upnp",
         "nix-index-database": "nix-index-database",
+        "nix-snapmaker-orca": "nix-snapmaker-orca",
         "nixgl": "nixgl",
         "nixos-avf": "nixos-avf",
         "nixos-hardware": "nixos-hardware",
         "nixos-inventree": "nixos-inventree",
         "nixos-meshtastic": "nixos-meshtastic",
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_7",
         "nixpkgs-25_05": "nixpkgs-25_05",
         "oom-hardware": "oom-hardware",
         "plasma-manager": "plasma-manager",

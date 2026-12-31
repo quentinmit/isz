@@ -6,6 +6,7 @@
     ./quentin.nix
     ./opensnitch.nix
     ./ssh.nix
+    inputs.nix-snapmaker-orca.nixosModules.default
   ];
   nixpkgs.hostPlatform = "x86_64-linux";
   nixpkgs.config.permittedInsecurePackages = [
@@ -255,6 +256,8 @@
   programs.steam.enable = true;
 
   programs.wireshark.package = pkgs.wireshark;
+
+  programs.snapmaker-orca.enable = true;
 
   systemd.vmspawn.enable = true;
   # Enable systemd-networkd to manage container/VM interfaces.

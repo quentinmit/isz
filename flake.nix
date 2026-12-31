@@ -81,6 +81,7 @@
     uv2nix.inputs.nixpkgs.follows = "nixpkgs";
     authentik.inputs.uv2nix.follows = "uv2nix";
     nixos-inventree.inputs.uv2nix.follows = "uv2nix";
+    nix-snapmaker-orca.url = "github:chrstnwhlrt/nix-snapmaker-orca";
   };
   outputs = inputs@{ flake-parts, ... }:
     # https://flake.parts/module-arguments.html
