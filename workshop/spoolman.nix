@@ -8,6 +8,7 @@
         SPOOLMAN_DB_HOST = "/run/postgresql/";
         SPOOLMAN_DB_NAME = "spoolman";
         SPOOLMAN_DB_USERNAME = "spoolman";
+        SPOOLMAN_CORS_ORIGIN = "http://snapmaker-u1.guest.isz.wtf";
       };
     };
     services.postgresql = {
@@ -40,6 +41,14 @@
         locations."/" = {
           proxyPass = "http://spoolman";
           proxyWebsockets = true;
+          extraConfig = ''
+            satisfy any;
+            # snapmaker-u1.guest.isz.wtf
+            allow 192.168.88.21;
+            # fluidd doesn't allow cookies
+            allow 172.30.96.0/24;
+            deny all;
+          '';
         };
       };
     };
