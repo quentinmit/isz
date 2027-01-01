@@ -64,6 +64,15 @@
     config.sops.secrets."nix/secret-key".path
   ];
 
+  # Make builds have lower priority than interactive user processes.
+  systemd.services.nix-daemon.serviceConfig = {
+    Nice = 5;
+    CPUWeight = "idle";
+    MemoryHigh = "50%";
+    MemoryMax = "75%";
+    IOWeight = 50;
+  };
+
   services.nginx = {
     upstreams.hydra.servers."localhost:${toString config.services.hydra.port}" = {};
     upstreams.hydra-ws.servers."unix:${config.services.hydra.ws.bind.unixSocket}" = {};
