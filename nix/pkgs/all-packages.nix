@@ -53,6 +53,7 @@ final: prev:
     pyscript = final.home-assistant.python3Packages.callPackage ./homeassistant/pyscript.nix {};
     bambu_lab = final.home-assistant.python3Packages.callPackage ./homeassistant/bambu_lab.nix {};
     pirateweather = final.home-assistant.python3Packages.callPackage ./homeassistant/pirateweather.nix {};
+    snapmaker_u1 = final.home-assistant.python3Packages.callPackage ./homeassistant/snapmaker_u1.nix {};
   };
   cisco-mibs = final.fetchFromGitHub {
     owner = "cisco";

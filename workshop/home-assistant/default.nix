@@ -95,6 +95,7 @@ in {
         pyscript
         bambu_lab
         pirateweather
+        snapmaker_u1
       ];
       extraPackages = lib.mkMerge [
         (lib.mkIf dbEnabled (python3Packages: with python3Packages; [
