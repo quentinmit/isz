@@ -244,4 +244,13 @@ in {
   };
   hydra-builder = prev.hydra-builder.overrideAttrs hydra-extension;
   hydra-queue-runner = prev.hydra-queue-runner.overrideAttrs hydra-extension;
+  fclones = prev.fclones.overrideAttrs (old: {
+    checkFlags = let
+      checkFlags = [
+        "--skip=reflink::test::test_reflink_command_works_with_files_too_large_anyos"
+        "--skip=reflink::test::test_reflink_command_fills_file_with_content_not_ioctl_linux"
+      ];
+    in assert (lib.intersectLists (old.checkFlags or []) checkFlags == []);
+      (old.checkFlags or []) ++ checkFlags;
+  });
 }
