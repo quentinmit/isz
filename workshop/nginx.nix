@@ -48,6 +48,8 @@
             proxyPass = "http://grafana";
             proxyWebsockets = true;
             extraConfig = ''
+              proxy_buffer_size 128k;
+              proxy_buffers 4 128k;
               proxy_buffering off;
             '';
           };
