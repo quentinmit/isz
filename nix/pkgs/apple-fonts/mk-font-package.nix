@@ -14,8 +14,12 @@ stdenvNoCC.mkDerivation {
   ];
   unpackPhase = ''
     7z x $src
-    xar -xf */*.pkg
-    zcat *.pkg/Payload | cpio -i
+    if [ -e Payload~ ]; then
+      cpio -i < Payload~
+    else
+      xar -xf */*.pkg
+      zcat *.pkg/Payload | cpio -i
+    fi
   '';
   installPhase = ''
     mkdir -p $out/share/fonts
